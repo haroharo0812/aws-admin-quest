@@ -1,0 +1,170 @@
+# Connectivity Client for AWS Verified Access
+<a name="connectivity-client"></a>
+
+AWS Verified Access provides the Connectivity Client so that you can enable connectivity between user devices and non-HTTP applications. The client securely encrypts user traffic, adds user identity information and device context, and routes it to Verified Access for policy enforcement. If the access policies allow access, the user is connected to the application. User access is continuously authorized for as long as the Connectivity Client is connected.
+
+The client runs as a system service and is resilient against crashes. If the connection becomes unsteady, the client reestablishes the connection.
+
+The client uses ephemeral OAuth access tokens to establish the secure tunnel. The tunnel is disconnected when the user signs out of the client.
+
+Access and refresh tokens are stored locally on the user device, in an encrypted SQLite database.
+
+**Topics**
++ [Prerequisites](#connectivity-client-prerequisites)
++ [Download the Connectivity Client](#connectivity-client-download)
++ [Export the client configuration file](#connectivity-client-export-configuration)
++ [Connect to the application](#connectivity-client-connect)
++ [Uninstall the client](#connectivity-client-uninstall)
++ [Best practices](#connectivity-client-best-practices)
++ [Troubleshooting](#connectivity-client-troubleshooting)
++ [Version history](#connectivity-client-version-history)
+
+## Prerequisites
+<a name="connectivity-client-prerequisites"></a>
+
+Before you begin, complete the following prerequisites:
++ Create a Verified Access instance with a trust provider.
++ Create a TCP endpoint for your application.
++ Disconnect your computer from any VPN clients to avoid routing issues.
++ Enable IPv6 on your computer. The Connectivity Client requires only that the IPv6 network stack is enabled on the local device. An IPv4-only internet connection is sufficient; working IPv6 internet connectivity is not required. For instructions on enabling IPv6, see the documentation for the operating system that is running on your computer.
++ On a Windows computer, verify that [Trusted Platform Module (TPM)](https://support.microsoft.com/en-us/topic/what-s-a-trusted-platform-module-tpm-705f241d-025d-4470-80c5-4feeb24fa1ee) is supported and install the [WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2) runtime.
+
+## Download the Connectivity Client
+<a name="connectivity-client-download"></a>
+
+Uninstall any previous version of the client. Download the client, verify that the installer is signed, and run the installer. Do not install the client using an unsigned installer.
++ [Connectivity Client for Mac with Apple Silicon version 1.0.4](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.4/ConnectivityClientInstaller.pkg)
++ [Connectivity Client for Mac with Intel version 1.0.4](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.4/ConnectivityClientInstaller.pkg)
++ [Connectivity Client for Windows with x64 version 1.0.6](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.6/ConnectivityClientInstaller.msi)
+
+## Export the client configuration file
+<a name="connectivity-client-export-configuration"></a>
+
+Use the following procedure to export the configuration information required by the client from your Verified Access instance.
+
+**To export the client configuration file using the console**
+
+1. Open the Amazon VPC console at [https://console.aws.amazon.com/vpc/](https://console.aws.amazon.com/vpc/).
+
+1. In the navigation pane, choose **Verified Access instances**.
+
+1. Select the Verified Access instance.
+
+1. Choose **Actions**, **Export client configuration file**.
+
+**To export the client configuration file using the AWS CLI**
+Use the [export-verified-access-instance-client-configuration](https://docs.aws.amazon.com/cli/latest/reference/ec2/export-verified-access-instance-client-configuration.html) command. Save the output to a .json file. The file name must start with the `ClientConfig-` prefix.
+
+## Connect to the application
+<a name="connectivity-client-connect"></a>
+
+Use the following procedure to connect to an application using the client.
+
+**To connect to an application using the client**
+
+1. Deploy the client configuration files to the users' devices in the following location:
+   + Windows – `C:\ProgramData\Connectivity Client`
+   + macOS – `/Library/Application\ Support/Connectivity\ Client`
+
+1. Ensure that the client configuration files are owned by root (macOS) or Admin (Windows).
+
+1. Launch the Connectivity Client.
+
+1. After the Connectivity Client is loaded, the user is authenticated by the IdP.
+
+1. After authentication, users can access the application using the DNS name provided by Verified Access, using the client of their choice.
+
+## Uninstall the client
+<a name="connectivity-client-uninstall"></a>
+
+When you are finished using the Connectivity Client, you can uninstall it.
+
+------
+#### [ macOS ]
+
+**Version 1.0.1 and later**
+Navigate to `/Applications/Connectivity Client` and run `Connectivity Client Uninstaller.app`.
+
+**Version 1.0.0**
+Download the `connectivity_client_cleanup.sh` script for [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.0/connectivity_client_cleanup.sh) or [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.0/connectivity_client_cleanup.sh), set execution permissions on the script, and run the script as follows.
+
+```
+sudo ./connectivity_client_cleanup.sh
+```
+
+------
+#### [ Windows ]
+
+To uninstall the client on Windows, run the installer and choose **Remove**.
+
+------
+
+## Best practices
+<a name="connectivity-client-best-practices"></a>
+
+Consider the following best practices:
++ Install the latest version of the client.
++ Do not install the client using an unsigned installer.
++ Users should not use a configuration unless it is a trusted configuration provided by an IT admin. An untrusted configuration could redirect to a phishing page.
++ Users should sign out of the client before leaving their workstations idle.
++ Add the `offline_access` scope to your OIDC configuration. This allows requests for refresh tokens, which are used to obtain more access tokens without requiring the user to re-authenticate.
+
+## Troubleshooting
+<a name="connectivity-client-troubleshooting"></a>
+
+The following information can help you troubleshoot issues with the client.
+
+**Topics**
++ [When signing in, the browser doesn't open to complete authentication by the IdP](#issue-signing-in)
++ [After authentication, the client status is "not connected"](#issue-not-connected)
++ [Can't connect using a Chrome or Edge browser](#issue-chrome-edge)
++ [The client won't connect on an IPv4-only network](#issue-ipv4-only-network)
+
+### When signing in, the browser doesn't open to complete authentication by the IdP
+<a name="issue-signing-in"></a>
+
+**Possible cause**: The configuration file is missing or malformed.
+
+**Solution**: Contact your system administrator and request an updated configuration file.
+
+### After authentication, the client status is "not connected"
+<a name="issue-not-connected"></a>
+
+**Possible cause**: Running other VPN software, such as AWS Client VPN, Cisco AnyConnect, or OpenVPN Connect.
+
+**Solution**: Disconnect from any other VPN software. If you're still unable to connect, generate a diagnostic report and share it with your system administrator.
+
+**Possible cause**: On Windows platforms, the client uses HTTP on port 80 for control plane communication. A firewall rule that blocks TCP port 80 prevents control plane communication.
+
+**Solution**: Check Windows Firewall rules for an explicit outbound rule blocking TCP on port 80 and disable it.
+
+### Can't connect using a Chrome or Edge browser
+<a name="issue-chrome-edge"></a>
+
+**Possible cause**: When connecting to a web application using a Chrome or Edge browser, the browser fails to resolve the IPv6 domain name.
+
+**Solution**: Contact [AWS Support](https://aws.amazon.com/premiumsupport/).
+
+### The client won't connect on an IPv4-only network
+<a name="issue-ipv4-only-network"></a>
+
+**Possible cause**: The IPv6 network stack is not enabled on the device. The Connectivity Client requires the IPv6 stack to be enabled locally, even when the device has an IPv4-only internet connection.
+
+**Solution**: Enable IPv6 on your computer. An IPv4-only internet connection is sufficient and working IPv6 internet connectivity is not required. For instructions on enabling IPv6, see the documentation for the operating system that is running on your computer.
+
+## Version history
+<a name="connectivity-client-version-history"></a>
+
+The following table contains the version history of the client.
+
+| Version | Changes | Download | Date |
+| --- | --- | --- | --- |
+| 1.0.6 |  + Minor bug fixes  |  +  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.6/ConnectivityClientInstaller.msi)   | June 1, 2026 |
+| 1.0.5 |  + Minor bug fixes  |  +  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.5/ConnectivityClientInstaller.msi)   | April 20, 2026 |
+| 1.0.4 |  + Minor bug fixes  |  +  [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.4/ConnectivityClientInstaller.pkg) <br />+  [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.4/ConnectivityClientInstaller.pkg)   | April 9, 2026 |
+| 1.0.4 |  + Minor bug fixes  |  +  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.4/ConnectivityClientInstaller.msi)   | February 10, 2026 |
+| 1.0.3 |  + Minor bug fixes  |  +  [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.3/ConnectivityClientInstaller.pkg) <br />+  [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.3/ConnectivityClientInstaller.pkg)   | January 29, 2026 |
+| 1.0.3 |  + Minor bug fixes and improved security posture  |  +  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.3/ConnectivityClientInstaller.msi)   | December 11, 2025 |
+| 1.0.2 |  + Bug fixes and stability improvements<br />+ UI enhancements + Bug fixes and stability improvements<br />+ UI enhancements  |  +  [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.2/ConnectivityClientInstaller.pkg) <br />+  [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.2/ConnectivityClientInstaller.pkg) <br />+  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.2/ConnectivityClientInstaller.msi)   | June 9, 2025 |
+| 1.0.1 |  + Stability improvements<br />+ Uninstaller application + Stability improvements  |  +  [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.1/ConnectivityClientInstaller.pkg) <br />+  [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.1/ConnectivityClientInstaller.pkg) <br />+  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.1/ConnectivityClientInstaller.msi)   | February 5, 2025 |
+| 1.0.0 | Public preview |  +  [Mac with Apple Silicon](https://d1wo6wuaox5vq3.cloudfront.net/mac-arm64/1.0.0/ConnectivityClientInstaller.pkg) <br />+  [Mac with Intel](https://d1wo6wuaox5vq3.cloudfront.net/mac-x86_64/1.0.0/ConnectivityClientInstaller.pkg) <br />+  [Windows with x64](https://d1wo6wuaox5vq3.cloudfront.net/windows-x86_64/1.0.0/ConnectivityClientInstaller.msi)   | December 1, 2024 |

@@ -1,0 +1,275 @@
+Skip to main content
+Filter: All
+English
+Contact us
+AWS Marketplace
+Support
+My account
+re:Invent
+Discover AWS
+Products
+Solutions
+Pricing
+Resources
+Search
+Filter: All
+Sign in to console
+Create account
+Explore topics
+re:Invent 2026
+The session catalog is live. Explore what's waiting for you
+Build & Deploy AI Agents
+88% of agent pilots stall. Learn what the rest do differently
+Get started
+Sign up free, connect your coding agent, and start building
+Data for agentic AI
+The 7 essential data capabilities to scale agentic AI
+Analyst Report
+AWS named a Leader in the 2026 Gartner Magic Quadrant for SCPS
+AI for Small Businesses
+Solutions designed for your business. Delivered by AWS Partners
+News & announcements
+AWS blog
+About AWS
+AWS is the world's most comprehensive cloud, enabling organizations to accelerate innovation, reduce costs, and scale more efficiently
+Why AWS
+Getting Started
+Security
+Compliance
+Trust Center
+Sustainability
+Global Infrastructure
+Careers
+Featured Products
+Analytics
+Application Integration
+Artificial Intelligence
+Business Applications
+Compute
+Customer Experience
+Databases
+Developer Tools
+End User Computing
+Game Tech
+Management Tools
+Media Services
+Migration & Modernization
+Multicloud & Hybrid
+Networking & Content Delivery
+Operations
+Security & Identity
+Storage
+Supply Chain
+Browse all products
+Transformation Hubs
+Migrate to modernize → Modernize to unlock data → unlock data to run AI
+Migrate & Modernize
+Clear technical debt, modernize infrastructure, and move to the cloud
+Data & Analytics
+Future proof your data foundation for agentic AI
+Artificial Intelligence
+Get production-ready AI that automates, builds, creates, decides, and engages at scale
+Featured Products
+Get started with one of these featured services or browse all
+Browse all products
+Amazon Quick
+AI-powered assistant for work with research, business insights, automation, and no-code app building
+Transform
+Eliminate tech debt with agentic AI to modernize legacy systems and code
+Aurora
+Serverless relational database service for PostgreSQL, MySQL, and DSQL
+Amazon Bedrock
+The end-to-end platform for building generative AI applications and agents
+Amazon Connect Customer
+AI-native solution for delivering exceptional experiences across customer interactions
+EC2
+Secure and resizable compute capacity for virtually any workload
+What’s new
+Explore new capabilities and the latest technologies
+Customer success stories
+Learn how customers around the world accelerate their cloud
+Featured
+By industry
+By organization type
+Solutions Library
+Solutions for any organization
+From startups to enterprises, find AWS solutions scaled to your needs. Access tailored resources, pricing models, and support levels.
+Analytics Solutions
+Discover curated Solutions that address varied analytics use cases
+AI Solutions
+Discover curated Solutions that address varied artificial intelligence use cases
+Migration & Modernization Solutions
+Discover curated Solutions that address varied migration and modernization use cases
+What's new
+Explore new capabilities and the latest technologies
+Customer success stories
+Learn how customers around the world accelerate their cloud
+Pricing overview & tools
+AWS Pricing
+Learn about pricing and plans in one place
+AWS Pricing Calculator
+Estimate the cost for your architecture solution
+AWS Free Tier
+Get free, hands-on experience with AWS products and services
+AWS Offers
+Explore different offer programs to gain hands-on experience
+AWS Savings Plans
+Flexible pricing model offering lower prices
+Single-product pricing
+Amazon S3
+Amazon Bedrock
+Amazon RDS
+Amazon EC2
+Amazon SageMaker
+Browse all product pricing
+Learn
+Documentation
+Get detailed technical guides and references for all AWS services and tools
+Training & Certification
+Build and validate your AWS cloud skills and technical expertise
+Cloud term glossary
+Learn more about key cloud computing concepts
+Whitepapers
+Expand your knowledge of the cloud with expert guides and diagrams
+Cloud fundamentals
+Step-by-step instructions for common AWS tasks
+Tutorials
+Get started with step-by-step instructions
+Connect & Support
+Builder Center
+Learn, build, and connect with builders in the AWS community
+Events and webinars
+Connect, collaborate, and learn from AWS experts in the cloud computing community
+Partner Network
+Collaborate with AWS partners to grow your business
+Marketplace
+Find, test, buy, and deploy third-party software
+Support
+Access proactive guidance, issue resolution, and helpful tools
+Professional services
+Accelerate business transformation with expert guidance and packaged solutions
+AWS Direct Connect Service Level Agreement
+Last Updated: July 24, 2026
+This AWS Direct Connect Service Level Agreement (“SLA”) is a policy governing the use of AWS Direct Connect and applies separately to each account using AWS Direct Connect. In the event of a conflict between the terms of this SLA and the terms of the AWS Customer Agreement or other agreement with us governing your use of our Services (the “Agreement”), the terms and conditions of this SLA apply, but only to the extent of such conflict. Capitalized terms used herein but not defined herein shall have the meanings set forth in the Agreement.
+SLAs
+AWS makes three SLA commitments for AWS Direct Connect: (1) a Multi-Site Redundant SLA that governs Multi-Site Redundant Deployments; (2) a Multi-Site Non-Redundant SLA that governs Multi-Site Non-Redundant Deployments; and (3) a Single Connection SLA that governs individual Connections.
+Multi-Site Redundant SLA
+When Direct Connect is configured to access an Endpoint using a Multi-Site Redundant Deployment, AWS will use commercially reasonable efforts to make each Multi-Site Redundant Deployment available with a Monthly Uptime Percentage as shown in the table below during each monthly billing cycle (the “Multi-Site Redundant SLA”):
+Monthly Uptime Percentage
+Service Credit Percentage
+Less than 99.99% but greater than or equal to 99.0%
+10%
+Less than 99.0% but greater than or equal to 95.0%
+25%
+Less than 95.0%
+100%
+Multi-Site Non-Redundant SLA
+When Direct Connect is configured to access an Endpoint using a Multi-Site Non-Redundant Deployment, AWS will use commercially reasonable efforts to make each Multi-Site Non-Redundant Deployment available with a Monthly Uptime Percentage as shown in the table below during each monthly billing cycle (the “Multi-Site Non-Redundant SLA”):
+Monthly Uptime Percentage
+Service Credit Percentage
+Less than 99.9% but greater than or equal to 99.0%
+10%
+Less than 99.0% but greater than or equal to 95.0%
+25%
+Less than 95.0%
+100%
+Single Connection SLA
+AWS will use commercially reasonable efforts to make each Connection available with a Single Connection Uptime Percentage as shown in the table below during each monthly billing cycle (the “Single Connection SLA”)**:
+Single Uptime Percentage
+Service Credit Percentage
+Less than 95.0% but greater than or equal to 92.5%
+10%
+Less than 92.5% but greater than or equal to 90.0%
+25%
+Less than 90.0%
+100%
+** AWS does not recommend using any Deployment other than a Multi-Site Redundant Deployment or a Multi-Site Non-Redundant Deployment for production workloads
+Service Credits
+Service Credits are calculated as a percentage of the total AWS Direct Connect Port Hour charges paid by you for the applicable Connection(s) experiencing Unavailability for the monthly billing cycle in which the SLA, as applicable, was not met.
+We will apply any Service Credits only against future AWS Direct Connect payments otherwise due from you. At our discretion, we may issue the Service Credit to the credit card you used to pay for the billing cycle in which the Unavailability occurred. Service Credits will not entitle you to any refund or other payment from AWS. A Service Credit will be applicable and issued only if the credit amount for the applicable monthly billing cycle is greater than one dollar ($1 USD). Service Credits may not be transferred or applied to any other account. Unless otherwise provided in the Agreement, your sole and exclusive remedy for any unavailability, non-performance, or other failure by us to provide AWS Direct Connect is the receipt of a Service Credit (if eligible) in accordance with the terms of this SLA.
+Credit Request and Payment Procedures
+To receive a Service Credit, you must submit a claim by opening a case in the AWS Support Center. You may not combine or stack claims under two or more AWS Direct Connect SLAs provided in this document. If a Connection is used for multiple Deployments and is Unavailable, such Unavailability may count toward only one Deployment for purposes of calculating Downtime. However, if a Connection is used as part of a Multi-Site Redundant Deployment or a Multi-Site Non-Redundant Deployment and is Unavailable, you may be eligible for the Single Connection SLA with respect to that Connection even if the Deployment itself is not Unavailable. Your request must be received by us by the end of the second billing cycle after which the incident occurred and must include the information specified below for the Multi-Site Redundant SLA, Multi-Site Non-Redundant SLA, and Non-Redundant SLA, as applicable:
+1. the words “Direct Connect SLA Credit Request” in the subject line;
+2. the dates and times of each Unavailability incident that you are claiming;
+3. the affected Connection IDs and corresponding virtual interface IDs;
+4. the billing cycle with respect to which you are claiming Service Credits; and
+5. your request logs that document the errors and corroborate your claimed outage**
+** Please replace any confidential or sensitive information in these logs with asterisks
+If a claim under the applicable SLA is confirmed by us, then we will issue the Service Credit to you within one billing cycle following the month in which your request is confirmed by us. Your failure to provide the requested and other information as required above will disqualify you from receiving a Service Credit.
+AWS Direct Connect SLA Exclusions
+The respective SLAs do not apply to any unavailability, suspension, or termination of AWS Direct Connect, or any other AWS Direct Connect performance issues, directly or indirectly: (i) caused by factors outside of our reasonable control, including any force majeure event or related problems beyond the demarcation point of AWS Direct Connect; (ii) that result from any actions or inactions from you (e.g., misconfiguring security groups, VPC configurations or credential settings, disabling encryption keys, or making the encryption keys inaccessible); (iii) that result from your equipment, software, or other technology; (iv) that result from you not following the guidelines described in the AWS Direct Connect User Guide on the AWS Site; or (v) arising from our suspension or termination of your right to use AWS Direct Connect in accordance with the Agreement. If availability is impacted by factors other than those used in our Monthly Uptime Percentage or Non-Redundant Uptime Percentage calculation, as applicable, then we may issue a Service Credit considering such factors at our discretion.
+Furthermore, the SLAs do not apply to AWS Direct Connect services accessed via an AWS Partner Network (APN) Direct Connect Partner integration using either a hosted connection or hosted virtual interfaces. The SLAs apply to dedicated connections that you access via services provided by an APN Direct Connect Partner, provided such dedicated connections are owned by your AWS account.
+Definitions
+"Availability Zone” and “AZ” mean an isolated location within an AWS region identified by a letter identifier following the AWS region code (e.g., us-west-1a).
+“Connection” is an AWS Direct Connect dedicated connection under your AWS account. Ports that are joined as a link aggregation group count as a single Connection.
+“Deployment” is a set of one or more Connections configured to access the same Endpoint.
+“Downtime” is the total accumulated minutes during a billing month during which your Deployment or Connection, as applicable, is Unavailable.
+“Endpoint” is an AWS service private or public endpoint for which a virtual interface on a Connection has been provisioned and configured for full, independent access.
+"Maximum Uptime" is the total number of minutes that a Deployment or Connection, as applicable, is deployed during a monthly billing cycle.
+"Monthly Uptime Percentage" for a Multi-Site Redundant Deployment or a Multi-Site Non-Redundant Deployment in a given billing month is calculated as Maximum Uptime less Downtime divided by Maximum Uptime for the Deployment. Monthly Uptime Percentage is represented by the following formula:
+Monthly Uptime % = (Maximum Uptime - Downtime) / Maximum Uptime
+Multi-Site Non-Redundant Deployment is a Deployment that comprises at least two Connections deployed across a minimum of two different Direct Connect locations, each of which is configured to access the same Endpoint, and, with respect to private Endpoints, the Endpoint is deployed in two or more Availability Zones. You must have an Enterprise Support plan in place for any Multi-Site Non-Redundant Deployment.
+Multi-Site Redundant Deployment is a Deployment that comprises at least four Connections deployed across a minimum of two different Direct Connect locations, each of which is configured to access the same Endpoint, where no fewer than two Connections are deployed in each of the two Direct Connection locations, each Connection is on a unique AWS device, and, with respect to private Endpoints, the Endpoint is deployed in two or more Availability Zones. You must have an Enterprise Support plan in place for any Multi-Site Redundant Deployment and have completed a “Well-Architected Review” with an AWS Solutions Architect.
+“Service Credit” is a dollar credit, calculated as set forth above, that we may credit back to an eligible account.
+"Single Connection Uptime Percentage" for a Connection in a given billing month is calculated as Maximum Uptime less Downtime divided by Maximum Uptime for the Connection. Single Connection Uptime Percentage is represented by the following formula:
+Single Connection Uptime % = (Maximum Uptime - Downtime) / Maximum Uptime
+“Unavailable” or “Unavailability” means (i) for a given Deployment, the complete inability to send data to or receive data from the associated Endpoint through all Connections in the Deployment for at least 120 consecutive seconds or (ii) for a given Connection, the complete inability to send data to or receive data from the associated Endpoint through the Connection for at least 120 consecutive seconds.
+The following table summarizes the minimum configuration requirements for each type of Deployment:
+Type of Deployment
+Minimum Configuration Requirements
+Multi-Site Non-Redundant
+• At least two Connections are deployed across a minimum of two Direct Connect locations, each of which is configured to access the same Endpoint
+• You have an Enterprise Support plan in place
+• For private Endpoints, your Endpoint is deployed in two or more Availability Zones
+Multi-Site Redundant
+• At least four Connections are deployed across a minimum of two Direct Connect locations (where no fewer than two Connections are deployed in each of the two Direct Connect locations), each of which is configured to access the same Endpoint
+• Each Connection is on a unique AWS device, as indicated by the AWS Device ID visible in the AWS Direct Connect Console
+• You have an Enterprise Support plan in place and have completed a “Well-Architected Review” with an AWS Solutions Architect
+• For private Endpoints, your Endpoint is deployed in two or more Availability Zones
+Previous version(s)
+Create an AWS account
+Learn
+What Is AWS?
+What Is Cloud Computing?
+What Is Agentic AI?
+Cloud Computing Concepts Hub
+AWS Cloud Security
+What's New
+Blogs
+Press Releases
+Careers
+Resources
+Getting Started
+Training
+AWS Trust Center
+AWS Solutions Library
+Architecture Center
+Product and Technical FAQs
+Analyst Reports
+AWS Partners
+Developers
+Builder Center
+SDKs & Tools
+.NET on AWS
+Python on AWS
+Java on AWS
+PHP on AWS
+JavaScript on AWS
+Help
+Contact Us
+File a Support Ticket
+AWS re:Post
+Knowledge Center
+AWS Support Overview
+AWS Accessibility
+Legal
+Event Code of Conduct
+Event Terms & Conditions
+English
+Back to top
+Amazon is an equal opportunity employer and does not discriminate on the basis of protected veteran status, disability or other legally protected status. Veterans, military spouses, and people with disabilities are encouraged to apply.
+Privacy
+Site terms
+Your Privacy Choices
+Cookie Preferences
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.

@@ -1,0 +1,303 @@
+Skip to main content
+Filter: All
+English
+Contact us
+AWS Marketplace
+Support
+My account
+re:Invent
+Discover AWS
+Products
+Solutions
+Pricing
+Resources
+Search
+Filter: All
+Sign in to console
+Create account
+Explore topics
+re:Invent 2026
+The session catalog is live. Explore what's waiting for you
+Build & Deploy AI Agents
+88% of agent pilots stall. Learn what the rest do differently
+Get started
+Sign up free, connect your coding agent, and start building
+Data for agentic AI
+The 7 essential data capabilities to scale agentic AI
+Analyst Report
+AWS named a Leader in the 2026 Gartner Magic Quadrant for SCPS
+AI for Small Businesses
+Solutions designed for your business. Delivered by AWS Partners
+News & announcements
+AWS blog
+About AWS
+AWS is the world's most comprehensive cloud, enabling organizations to accelerate innovation, reduce costs, and scale more efficiently
+Why AWS
+Getting Started
+Security
+Compliance
+Trust Center
+Sustainability
+Global Infrastructure
+Careers
+Featured Products
+Analytics
+Application Integration
+Artificial Intelligence
+Business Applications
+Compute
+Customer Experience
+Databases
+Developer Tools
+End User Computing
+Game Tech
+Management Tools
+Media Services
+Migration & Modernization
+Multicloud & Hybrid
+Networking & Content Delivery
+Operations
+Security & Identity
+Storage
+Supply Chain
+Browse all products
+Transformation Hubs
+Migrate to modernize → Modernize to unlock data → unlock data to run AI
+Migrate & Modernize
+Clear technical debt, modernize infrastructure, and move to the cloud
+Data & Analytics
+Future proof your data foundation for agentic AI
+Artificial Intelligence
+Get production-ready AI that automates, builds, creates, decides, and engages at scale
+Featured Products
+Get started with one of these featured services or browse all
+Browse all products
+Amazon Quick
+AI-powered assistant for work with research, business insights, automation, and no-code app building
+Transform
+Eliminate tech debt with agentic AI to modernize legacy systems and code
+Aurora
+Serverless relational database service for PostgreSQL, MySQL, and DSQL
+Amazon Bedrock
+The end-to-end platform for building generative AI applications and agents
+Amazon Connect Customer
+AI-native solution for delivering exceptional experiences across customer interactions
+EC2
+Secure and resizable compute capacity for virtually any workload
+What’s new
+Explore new capabilities and the latest technologies
+Customer success stories
+Learn how customers around the world accelerate their cloud
+Featured
+By industry
+By organization type
+Solutions Library
+Solutions for any organization
+From startups to enterprises, find AWS solutions scaled to your needs. Access tailored resources, pricing models, and support levels.
+Analytics Solutions
+Discover curated Solutions that address varied analytics use cases
+AI Solutions
+Discover curated Solutions that address varied artificial intelligence use cases
+Migration & Modernization Solutions
+Discover curated Solutions that address varied migration and modernization use cases
+What's new
+Explore new capabilities and the latest technologies
+Customer success stories
+Learn how customers around the world accelerate their cloud
+Pricing overview & tools
+AWS Pricing
+Learn about pricing and plans in one place
+AWS Pricing Calculator
+Estimate the cost for your architecture solution
+AWS Free Tier
+Get free, hands-on experience with AWS products and services
+AWS Offers
+Explore different offer programs to gain hands-on experience
+AWS Savings Plans
+Flexible pricing model offering lower prices
+Single-product pricing
+Amazon S3
+Amazon Bedrock
+Amazon RDS
+Amazon EC2
+Amazon SageMaker
+Browse all product pricing
+Learn
+Documentation
+Get detailed technical guides and references for all AWS services and tools
+Training & Certification
+Build and validate your AWS cloud skills and technical expertise
+Cloud term glossary
+Learn more about key cloud computing concepts
+Whitepapers
+Expand your knowledge of the cloud with expert guides and diagrams
+Cloud fundamentals
+Step-by-step instructions for common AWS tasks
+Tutorials
+Get started with step-by-step instructions
+Connect & Support
+Builder Center
+Learn, build, and connect with builders in the AWS community
+Events and webinars
+Connect, collaborate, and learn from AWS experts in the cloud computing community
+Partner Network
+Collaborate with AWS partners to grow your business
+Marketplace
+Find, test, buy, and deploy third-party software
+Support
+Access proactive guidance, issue resolution, and helpful tools
+Professional services
+Accelerate business transformation with expert guidance and packaged solutions
+AWS Verified Access
+Overview
+Features
+Pricing
+Partners
+Customers
+Connectivity Client download
+Networking
+AWS Verified Access
+Pricing
+AWS Verified Access Pricing
+Overview
+With AWS Verified Access, you only pay for what you use. There is no upfront commitment or minimum fee. Verified Access supports secure connectivity to two types of applications: HTTP(S) and non-HTTP(S), with pricing for each outlined below. Additionally, you incur standard AWS data transfer charges for all data transferred using Verified Access.
+Additional pricing resources
+AWS Pricing Calculator
+Cloud Economics Center
+HTTP(S) Applications
+Non-HTTP(S) applications
+HTTP(S) Applications
+Pricing table for HTTP(S) applications
+There are two pricing dimensions that determine your Verified Access bill for HTTP(S) applications 1) hourly charges for associated applications, and 2) per-GB charges for data processed.
+Application hours
+You are charged per hour for each application associated with an active HTTP(S) Verified Access endpoint. Each partial application hour (app-hour) consumed is billed as a full hour. For example, if you associate 10 applications with 10 Verified Access endpoints, each for an hour, you will be charged 10 app-hours.
+GB of data processed
+You are also charged per GB for data processed by Verified Access. When users request access or connect to your applications, Verified Access processes the data flowing between users and the application. For example, if all your applications using Verified Access require 10 GB of total data processing, you will be charged for that 10 GB of data processed.
+{regionSelector}
+&lt;br&gt;
+&lt;br&gt;
+Tiered pricing for app hours
+Price
+1 to 148,800 app hours (covers up to 200 apps in a month)
+{priceOf!vpc/vpc!Hourly!charge!for!Verified!Access!Applications!per!hours!Tier1}/hr
+148,800+ app hours
+{priceOf!vpc/vpc!Hourly!charge!for!Verified!Access!Applications!per!hours!Tier2}/hr
+Note: 200 apps associated for 31 days equals 148,800 app hours
+Per GB of data processed
+{priceOf!vpc/vpc!Data!processed!by!AWS!Verified!Access!per!GB}
+" data-pricing-endpoint="https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps" data-partition="aws" data-locale="en-US" data-token-component-type="native-react">
+Pricing examples for AWS Verified Access for HTTP applications
+Example 1:
+You created a Verified Access in US East (Ohio) and associated 10 applications. These 10 applications were associated for an hour, resulting in 10 app-hours. Also, each app required 0.5 GB for data processing. We will charge $0.27/hr for each app and 5 GB for data process, resulting in a bill of $2.80. The following table shows the cost breakdown.
+App hours
+10 hours * $0.27
+$2.70
+Data processing
+0.5 GB * 10 applications * $0.02
+$0.10
+Total charge
+$2.80
+Example 2:
+You created a Verified Access in US East (Ohio) and associated 300 applications. These 300 applications were associated for a month with 31 days. This will result in 223,200 app hours. Also, each application required 1 GB for data processing. The total charge will be $55,062.00, and the below table provides the details.
+First 148,800 app hours
+148,800 hours * $0.27
+$40,176.00
+Next 74,400 (223,200-148,800) app hours
+74,400 hours * $0.20
+$14,880.00
+Data processing
+1 GB * 300 applications * $0.02
+$6.00
+Total charge
+$55,062.00
+Non-HTTP(S) applications
+Pricing table for non-HTTP(S) applications
+There are two pricing dimensions that determine your Verified Access bill for non-HTTP(S) applications 1) Non-HTTP endpoint hours, and 2) per-connection to Verified Access instance. Non-HTTP endpoints can include ENI, load-balancers, RDS instance, RDS proxy, RDS database, or a network within a VPC defined by an IP address range.
+Non-HTTP endpoint hours
+You can create non-HTTP Verified Access endpoints to enable secure access to your applications and infrastructure resources that are accessed over non-HTTP protocols such as TCP, SSH, and RDP. You will be charged for each hour that your non-HTTP Verified Access endpoint remains active. Charging begins once an endpoint is created, and each partial hour consumed is prorated for the hour.
+Connections
+With every non-HTTP endpoint, you receive up to 100 free client connections per hour, from user’s devices to Verified Access. You will be charged for every connection beyond the total number of free connections (number of non-HTTP endpoints * 100). For example, if you create 2 endpoints, you will receive up to 200 free connections and will only pay for any connections beyond 200. Any connection that is less than an hour is also prorated for the hour. Each partial connection-hour consumed is prorated for the hour.
+Pricing table for non-HTTP(s) endpoints
+{regionSelector}
+AWS Verified Access non-HTTP endpoint hours
+{priceOf!vpc/vpc!G_fgfRfA_lvEbMIxil_q9KHUDw69xpru1y1594SPtr0}/hr
+AWS Verified Access connection
+{priceOf!vpc/vpc!kdjo1nzXbqvEd1KgaheL8NbraA6F5f7uPxTqCnojv6c}/hr
+" data-pricing-endpoint="https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps" data-partition="aws" data-locale="en-US" data-token-component-type="native-react">
+Pricing examples for AWS Verified Access for non-HTTP applications
+Example 1:
+You created a Verified Access instance in US East 1 (N. Virginia) and created 10 non-HTTP endpoints. The 10 endpoints were active for an hour, resulting in a total of 10 non-HTTP endpoint hours, cumulatively billed at $2 per hour. The 10 endpoints also included up to an aggregate of 1000 free connections (10 endpoints * 100 free connections per endpoint). If you had 500 connections from user devices to the Verified Access instance to access non-HTTP apps , it would result in a $0 charge for connections, as the endpoints covered up to 1000 free connections. The following table shows the cost breakdown.
+Endpoint hours
+10 endpoint hours * $0.2
+$2.00
+Connections
+0 connections above free limit * 0.001
+$0.00
+Total charge
+$2.00
+Example 2:
+You created a Verified Access instance in US East 2 (Ohio) and created 30 non-HTTP endpoints. The 30 endpoints were active for 31 days, resulting in 22320 non-HTTP endpoint hours (30 endpoints * 31 days * 24 hours). The 30 endpoints also included up to an aggregate of 3000 free connections (30 endpoints * 100 free connections per endpoint). If you had 3500 connections for every hour for 31 days from user devices to the Verified Access instance to access non-HTTP apps, you will only be billed for hours associated with 500 connections since 3000 free connections are included with the 30 active endpoints. You will be billed for 372000 connection hours for 500 connections that are active for every hour for 31 days. The following table shows the cost breakdown.
+Endpoint hours
+22,320 endpoint hours * $0.2
+$4,464.00
+Connections
+372,000 * 0.001 connections above free limit
+$372.00
+Total charge
+$4,836.00
+Next steps
+Pricing
+Learn more about pricing
+Learn more
+Console
+Start building in the console
+Sign in
+Documentation
+Read the user guide
+Learn more
+Create an AWS account
+Learn
+What Is AWS?
+What Is Cloud Computing?
+What Is Agentic AI?
+Cloud Computing Concepts Hub
+AWS Cloud Security
+What's New
+Blogs
+Press Releases
+Careers
+Resources
+Getting Started
+Training
+AWS Trust Center
+AWS Solutions Library
+Architecture Center
+Product and Technical FAQs
+Analyst Reports
+AWS Partners
+Developers
+Builder Center
+SDKs & Tools
+.NET on AWS
+Python on AWS
+Java on AWS
+PHP on AWS
+JavaScript on AWS
+Help
+Contact Us
+File a Support Ticket
+AWS re:Post
+Knowledge Center
+AWS Support Overview
+AWS Accessibility
+Legal
+Event Code of Conduct
+Event Terms & Conditions
+English
+Back to top
+Amazon is an equal opportunity employer and does not discriminate on the basis of protected veteran status, disability or other legally protected status. Veterans, military spouses, and people with disabilities are encouraged to apply.
+Privacy
+Site terms
+Your Privacy Choices
+Cookie Preferences
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.

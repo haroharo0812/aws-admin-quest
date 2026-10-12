@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- 事前調査の結果: 公式情報のカタログと、差分の基準にする各ページの本文 -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\official-catalog.json" LogicalName="official-catalog.json" />
+    <EmbeddedResource Include="Data\unverified.json" LogicalName="unverified.json" />
+    <EmbeddedResource Include="Data\baseline\*.txt" LogicalName="baseline/%(Filename).txt" />
+  </ItemGroup>
+
+</Project>

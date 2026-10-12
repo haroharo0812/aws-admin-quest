@@ -1,0 +1,6 @@
+* text=auto
+*.png binary
+*.ico binary
+# 事前調査の控えは取得したまま (LF) で保存する。改行を変えるとハッシュが合わなくなる
+src/AwsQuest.Core/Data/baseline/*.txt -text
+src/AwsQuest.Core/Data/*.json -text

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AwsQuest.App/AwsQuest.App.csproj" />
+    <Project Path="src/AwsQuest.Core/AwsQuest.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AwsQuest.Tests/AwsQuest.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Capture/Capture.csproj" />
+  </Folder>
+</Solution>
