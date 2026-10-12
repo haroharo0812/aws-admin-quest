@@ -75,6 +75,10 @@ dotnet run --project tools/Capture -- . --fresh
 
 全件と出典の英文は [docs/調査メモ.html](docs/調査メモ.html) にあります (確かめきれなかったこと 32 件も記載)。
 
+### 提案資料
+
+[docs/提案資料/iPad接続方式の比較とご提案.pptx](docs/提案資料/iPad接続方式の比較とご提案.pptx) (16 枚) は、iPad 接続案 12 案を公式文書の記載で 3 案 (Client VPN・WorkSpaces Personal (DCV)・WorkSpaces Applications) に絞り、比較・月額の目安・判断の分かれ目・次の一歩をまとめたものです。事実はすべてカタログの key で参照して出典を自動で集めており (出典 32 件・事実 62 件、各スライドの下とノートに記載)、カタログに無い事実は書けない作りです。作り直しは `node docs/提案資料/build_ipad_deck.js` (pptxgenjs・react-icons・sharp が要る)。
+
 ### 「想定」の部分
 
 補足に無い細部は、AWS の公開資料にある一般的な形を当てはめた想定です。画面にも「想定」と表示します。
