@@ -1,0 +1,1664 @@
+[
+ {
+  "no": 1,
+  "title": "着任 ～基盤の地図～",
+  "map": "着任の港",
+  "phase": "Arrival",
+  "goal": "担当する基盤の全体 (専用線・2 つの VPC・VPN なし) をつかむ",
+  "beats": [
+   {
+    "scene": "s1_office",
+    "speaker": "先輩",
+    "text": "ようこそ。今日から君がこの会社の AWS 管理者だ。仕事は 2 つ。いま動いている基盤の運用監視と、新しいサービスの構築だよ。",
+    "refs": []
+   },
+   {
+    "scene": "s1_map",
+    "speaker": "先輩",
+    "text": "本社のネットワークは、Equinix TY2 (東京) の Direct Connect で AWS につながっている。TY2 の関連リージョンは東京だ。",
+    "refs": [
+     "dx.loc.ty2"
+    ]
+   },
+   {
+    "scene": "s1_vpcs",
+    "speaker": "先輩",
+    "text": "VPC は 2 つ。インターネットに面した部品は公開 VPC、アプリと DB は非公開 VPC。公開と非公開を VPC ごと分けているんだ。",
+    "refs": []
+   },
+   {
+    "scene": "s1_subnet",
+    "speaker": "先輩",
+    "text": "サブネットの種類は経路で決まる。インターネットゲートウェイへの直接の経路があれば公開、無ければ非公開。名前では決まらない。",
+    "refs": [
+     "vpc.subnet.type_by_routing",
+     "vpc.subnet.public"
+    ]
+   },
+   {
+    "scene": "s1_tgw",
+    "speaker": "先輩",
+    "text": "2 つの VPC と専用線は Transit Gateway で束ねている、という想定で進める。CIDR が重なる VPC 同士は TGW で結べない。",
+    "refs": [
+     "tgw.regional_router",
+     "tgw.vpc.no_overlap"
+    ]
+   },
+   {
+    "scene": "s1_novpn",
+    "speaker": "先輩",
+    "text": "インターネット VPN は今は無い。だから社外の端末からは社内のアプリに入れない。これは後で検討事項として出てくる。",
+    "refs": []
+   },
+   {
+    "scene": "s1_assume",
+    "speaker": "先輩",
+    "text": "アドレスや機器の置き方は、AWS の公開資料にある一般的な形を当てはめた想定だ。画面に「想定」とあるところは自社の設計書で確かめてくれ。",
+    "refs": []
+   },
+   {
+    "scene": "s1_fresh",
+    "speaker": "先輩",
+    "text": "AWS の仕様はよく変わる。このゲームの事実は {catalog.date} に公式サイトで確かめた。U キーで、いまの公式と比べられる。",
+    "refs": []
+   }
+  ],
+  "quiz": [
+   {
+    "q": "「公開サブネット」と呼ばれる条件は？",
+    "choices": [
+     "インターネットゲートウェイへの直接の経路がある",
+     "名前に public が付いている",
+     "パブリック IP を持つ EC2 がある"
+    ],
+    "answer": 0,
+    "exp": "サブネットの種類はルーティングで決まる。IGW への直接の経路があるのが公開サブネット。",
+    "refs": [
+     "vpc.subnet.type_by_routing"
+    ]
+   },
+   {
+    "q": "この会社の本社と AWS をつないでいるのは？",
+    "choices": [
+     "Equinix 経由の Direct Connect",
+     "インターネット VPN",
+     "VPC ピアリング"
+    ],
+    "answer": 0,
+    "exp": "Equinix TY2 の Direct Connect。インターネット VPN は今は無い (検討事項)。",
+    "refs": []
+   },
+   {
+    "q": "CIDR が重なる 2 つの VPC を Transit Gateway で結ぶと？",
+    "choices": [
+     "ルーティングできない",
+     "自動で NAT される",
+     "片方が優先される"
+    ],
+    "answer": 0,
+    "exp": "Transit Gateway は CIDR が同じ・重なる VPC 間のルーティングに対応しない。",
+    "refs": [
+     "tgw.vpc.no_overlap"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "VPC",
+    "desc": "AWS の中に作る自分専用のネットワーク。この会社では公開用と非公開用の 2 つに分けている。"
+   },
+   {
+    "word": "サブネット",
+    "desc": "VPC を区切った範囲。1 つの AZ の中に収まる。公開か非公開かは経路で決まる。"
+   },
+   {
+    "word": "Direct Connect",
+    "desc": "自社のネットワークと AWS を専用線でつなぐサービス。この会社は Equinix TY2 で接続。"
+   },
+   {
+    "word": "Transit Gateway",
+    "desc": "VPC やオンプレのネットワークを束ねる、リージョンの仮想ルーター。"
+   },
+   {
+    "word": "想定",
+    "desc": "この題材で、補足に無い細部を一般的な形で埋めたところ。実物は自社の設計書で確かめる。"
+   }
+  ]
+ },
+ {
+  "no": 2,
+  "title": "専用線の見張り ～Direct Connect～",
+  "map": "専用線の灯台",
+  "phase": "Operate",
+  "goal": "Equinix 経由の専用線の仕組みと、見張りどころを知る",
+  "beats": [
+   {
+    "scene": "s2_xc",
+    "speaker": "先輩",
+    "text": "専用線は、Equinix の建物の中で自社の機器と AWS の機器をクロスコネクトでつないでいる。依頼には AWS が出す LOA-CFA が要る。",
+    "refs": [
+     "dx.loa.purpose",
+     "dx.xc.ty2"
+    ]
+   },
+   {
+    "scene": "s2_loa",
+    "speaker": "先輩",
+    "text": "LOA-CFA は {dx.xc.loa_expire} 日以内にクロスコネクトを終えないと失効する。課金はポートが有効になった時か、発行 90 日後の早い方からだ。",
+    "refs": [
+     "dx.billing.start"
+    ]
+   },
+   {
+    "scene": "s2_vif",
+    "speaker": "先輩",
+    "text": "専用線の上には仮想インターフェース (VIF) を作る。Transit Gateway につなぐのはトランジット VIF で、専用接続 1 本に {dx.quota.transit_vif.per_dedicated} 個まで。",
+    "refs": [
+     "dx.vif.transit"
+    ]
+   },
+   {
+    "scene": "s2_bgp",
+    "speaker": "先輩",
+    "text": "VIF の上で BGP が経路を交換する。オンプレから広告できる経路は既定で {dx.bgp.private.routes} まで。超えるとセッションが idle になり DOWN と出る。",
+    "refs": [
+     "dx.bgp.private.over_limit"
+    ]
+   },
+   {
+    "scene": "s2_metrics",
+    "speaker": "CloudWatch",
+    "text": "見張りは私の役目。ConnectionState は 1 が up、0 が down。VIF の BGP も VirtualInterfaceBgpStatus で 1 と 0。間隔は既定で {dx.cw.interval} 分だ。",
+    "refs": [
+     "dx.cw.connection_state",
+     "dx.cw.vif_bgp_status"
+    ]
+   },
+   {
+    "scene": "s2_maint",
+    "speaker": "先輩",
+    "text": "AWS 側の計画メンテナンスは {dx.maint.planned_14d} 日前に予定され、AWS Health で知らせが来る。冗長な接続を同時に落とす計画は組まれない。",
+    "refs": [
+     "dx.maint.never_both",
+     "dx.maint.health"
+    ]
+   },
+   {
+    "scene": "s2_resilience",
+    "speaker": "先輩",
+    "text": "AWS の回復性モデルでは、最大回復性で SLA {dx.resiliency.max} を狙う。複数のロケーションで別々の機器に終端する形だ。",
+    "refs": [
+     "dx.resiliency.max.detail"
+    ]
+   },
+   {
+    "scene": "s2_backup",
+    "speaker": "先輩",
+    "text": "専用線の予備に Site-to-Site VPN を使う手もある。Transit Gateway では、同じ宛先なら Direct Connect の経路が VPN より優先される。",
+    "refs": [
+     "tgw.prio.dxgw_before_vpn",
+     "dx.flat.single_vpn"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "ConnectionState が 0 のとき、意味するのは？",
+    "choices": [
+     "接続が down",
+     "接続が up",
+     "データが無い"
+    ],
+    "answer": 0,
+    "exp": "ConnectionState は 1 が up、0 が down。",
+    "refs": [
+     "dx.cw.connection_state"
+    ]
+   },
+   {
+    "q": "オンプレからトランジット VIF に広告できる経路 (既定) は？",
+    "choices": [
+     "{dx.bgp.private.routes} まで",
+     "1,000 まで",
+     "上限なし"
+    ],
+    "answer": 0,
+    "exp": "既定は IPv4・IPv6 それぞれ {dx.bgp.private.routes}。超えると BGP が idle になる。",
+    "refs": [
+     "dx.bgp.private.routes"
+    ]
+   },
+   {
+    "q": "LOA-CFA の役割は？",
+    "choices": [
+     "クロスコネクトを発注するための接続許可書",
+     "BGP の設定ファイル",
+     "月々の請求書"
+    ],
+    "answer": 0,
+    "exp": "LOA-CFA は AWS への接続許可書。事業者がクロスコネクトを発注するのに必要。",
+    "refs": [
+     "dx.loa.purpose"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "クロスコネクト",
+    "desc": "データセンターの中で、自社の機器と AWS の機器を結ぶ配線。Equinix TY2 では Equinix に依頼する。"
+   },
+   {
+    "word": "LOA-CFA",
+    "desc": "AWS が出す接続許可書。90 日以内にクロスコネクトを終えないと失効する。"
+   },
+   {
+    "word": "VIF (仮想インターフェース)",
+    "desc": "専用線の上に作る論理的な接続。プライベート・パブリック・トランジットの 3 種類。"
+   },
+   {
+    "word": "BGP",
+    "desc": "経路を交換する仕組み。VIF ごとに 1 本のセッションを張る。"
+   },
+   {
+    "word": "ConnectionState",
+    "desc": "Direct Connect の CloudWatch メトリクス。1 が up、0 が down。"
+   }
+  ]
+ },
+ {
+  "no": 3,
+  "title": "2 つの VPC ～経路を読む～",
+  "map": "経路の森",
+  "phase": "Operate",
+  "goal": "2 つの VPC の間を通信がどう流れ、どこで止まるか読む",
+  "beats": [
+   {
+    "scene": "s3_rt",
+    "speaker": "先輩",
+    "text": "通信の行き先はルートテーブルが決める。一致する経路が複数あれば、一番細かいものが勝つ。これを最長一致という。",
+    "refs": [
+     "vpc.rt.longest_prefix"
+    ]
+   },
+   {
+    "scene": "s3_tgwrt",
+    "speaker": "先輩",
+    "text": "Transit Gateway にもルートテーブルがある。各アタッチメントは 1 つの表に関連付け、経路は複数の表へ伝播できる。",
+    "refs": [
+     "tgw.one_assoc"
+    ]
+   },
+   {
+    "scene": "s3_egress",
+    "speaker": "先輩",
+    "text": "非公開 VPC からインターネットへの通信は、TGW を通って公開 VPC の NAT ゲートウェイから出る形にしている (想定)。",
+    "refs": [
+     "wp.egress.vpc",
+     "vpc.nat.dx_needs_tgw"
+    ]
+   },
+   {
+    "scene": "s3_nat",
+    "speaker": "先輩",
+    "text": "NAT ゲートウェイは 1 つの AZ に作られる。1 つの IP で同じ宛先へ同時 {vpc.nat.55000} 接続まで。外から接続を始めることはできない。",
+    "refs": [
+     "vpc.nat.zonal",
+     "vpc.nat.purpose"
+    ]
+   },
+   {
+    "scene": "s3_sg",
+    "speaker": "先輩",
+    "text": "守りは 2 段。セキュリティグループはステートフルで許可ルールだけ。ネットワーク ACL はステートレスで、番号の小さいルールから評価する。",
+    "refs": [
+     "vpc.cmp.rule_type",
+     "vpc.cmp.eval",
+     "vpc.cmp.return"
+    ]
+   },
+   {
+    "scene": "s3_flow",
+    "speaker": "先輩",
+    "text": "通らない通信を調べるならフローログ。拒否された記録は action が REJECT になる。集約は既定 10 分、1 分にもできる。",
+    "refs": [
+     "fl.action_reject",
+     "fl.max_10min"
+    ]
+   },
+   {
+    "scene": "s3_ra",
+    "speaker": "先輩",
+    "text": "設定だけで経路を確かめるなら Reachability Analyzer。届かないときは、止めている部品を教えてくれる。管理コンソールの「経路」で練習しよう。",
+    "refs": [
+     "ra.blocking"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "10.20.0.0/16 と 0.0.0.0/0 の両方に一致する宛先が使う経路は？",
+    "choices": [
+     "10.20.0.0/16 (細かい方)",
+     "0.0.0.0/0",
+     "先に登録した方"
+    ],
+    "answer": 0,
+    "exp": "最長一致。一番具体的な経路で転送される。",
+    "refs": [
+     "vpc.rt.longest_prefix"
+    ]
+   },
+   {
+    "q": "セキュリティグループについて正しいのは？",
+    "choices": [
+     "ステートフルで許可ルールだけ",
+     "拒否ルールを書ける",
+     "番号の小さい順に評価する"
+    ],
+    "answer": 0,
+    "exp": "拒否ルールと番号順の評価はネットワーク ACL の特徴。",
+    "refs": [
+     "vpc.cmp.rule_type",
+     "vpc.cmp.eval"
+    ]
+   },
+   {
+    "q": "VPC フローログで、拒否された通信の action は？",
+    "choices": [
+     "REJECT",
+     "DENY",
+     "DROP"
+    ],
+    "answer": 0,
+    "exp": "セキュリティグループやネットワーク ACL で許可されなかった通信は REJECT。",
+    "refs": [
+     "fl.action_reject"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "ルートテーブル",
+    "desc": "サブネットから出る通信の行き先を決める表。最長一致で選ぶ。"
+   },
+   {
+    "word": "NAT ゲートウェイ",
+    "desc": "非公開側から外へ出る通信のための変換装置。外から接続を始めることはできない。"
+   },
+   {
+    "word": "セキュリティグループ",
+    "desc": "インスタンス単位の守り。ステートフルで、許可ルールだけを書く。"
+   },
+   {
+    "word": "ネットワーク ACL",
+    "desc": "サブネット単位の守り。ステートレスで、許可と拒否を番号順に評価する。"
+   },
+   {
+    "word": "VPC フローログ",
+    "desc": "通信の記録。拒否されたものは REJECT。DNS への問い合わせなど記録されない通信もある。"
+   },
+   {
+    "word": "Reachability Analyzer",
+    "desc": "設定を分析して、送信元から宛先へ届くか、どこで止まるかを示すツール。"
+   }
+  ]
+ },
+ {
+  "no": 4,
+  "title": "監視の目 ～CloudWatch～",
+  "map": "監視塔",
+  "phase": "Operate",
+  "goal": "メトリクス・アラーム・欠けたデータの扱いを知る",
+  "beats": [
+   {
+    "scene": "s4_metrics",
+    "speaker": "CloudWatch",
+    "text": "私はメトリクスを集める。EC2 は既定で基本モニタリング。ステータスチェックは 1 分、それ以外は 5 分間隔で、料金はかからない。",
+    "refs": [
+     "ec2.mon.basicDefault",
+     "ec2.mon.basic"
+    ]
+   },
+   {
+    "scene": "s4_agent",
+    "speaker": "CloudWatch",
+    "text": "メモリやディスクの使用率は OS の中の話だ。CloudWatch エージェントを入れると mem_used_percent や disk_used_percent を送れる。",
+    "refs": [
+     "cw.agent.memUsedPct",
+     "cw.agent.diskUsedPct"
+    ]
+   },
+   {
+    "scene": "s4_retention",
+    "speaker": "CloudWatch",
+    "text": "データは粒度ごとに保持期間が違う。1 分値は {cw.retention.1min}、5 分値は {cw.retention.5min}、1 時間値は {cw.retention.1hour} 残る。",
+    "refs": []
+   },
+   {
+    "scene": "s4_alarm",
+    "speaker": "CloudWatch",
+    "text": "アラームの状態は OK・ALARM・INSUFFICIENT_DATA の 3 つ。N 回の評価のうち M 回超えたら ALARM、という「M out of N」も作れる。",
+    "refs": [
+     "cw.alarm.insufficient",
+     "cw.alarm.mOutOfN"
+    ]
+   },
+   {
+    "scene": "s4_missing",
+    "speaker": "CloudWatch",
+    "text": "データが欠けたときの扱いは 4 通り。既定の missing は、評価範囲が全部欠けると INSUFFICIENT_DATA になる。",
+    "refs": [
+     "cw.missing.missing",
+     "cw.missing.notBreaching"
+    ]
+   },
+   {
+    "scene": "s4_status",
+    "speaker": "先輩",
+    "text": "EC2 のステータスチェックは毎分動く。AWS 側の問題ならシステムステータスチェックが失敗し、StatusCheckFailed_System が上がる。",
+    "refs": [
+     "ec2.status.everyMinute",
+     "ec2.status.metricSystem"
+    ]
+   },
+   {
+    "scene": "s4_recover",
+    "speaker": "先輩",
+    "text": "簡易自動復旧は起動時に既定で有効だ。ただし復旧するとメモリの中身は消え、OS の稼働時間はゼロから始まる。",
+    "refs": [
+     "ec2.recover.simplifiedDefault",
+     "ec2.recover.ramLost"
+    ]
+   },
+   {
+    "scene": "s4_composite",
+    "speaker": "先輩",
+    "text": "通知が多すぎると誰も見なくなる。複合アラームなら、まとめた単位でだけ動かしてノイズを減らせる。",
+    "refs": [
+     "cw.composite.noise"
+    ]
+   },
+   {
+    "scene": "s4_lab",
+    "speaker": "先輩",
+    "text": "欠けたデータの扱いは公式の表どおりに再現してある。管理コンソールの「アラーム」で M・N・扱いを変えて確かめよう。",
+    "refs": [
+     "cw.alarm.datapoints"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "基本モニタリングで、ステータスチェック以外のメトリクスの間隔は？",
+    "choices": [
+     "5 分",
+     "1 分",
+     "10 秒"
+    ],
+    "answer": 0,
+    "exp": "基本モニタリングはステータスチェックが 1 分、その他が 5 分。詳細モニタリングで 1 分にできる。",
+    "refs": [
+     "ec2.mon.basic",
+     "ec2.mon.detailed"
+    ]
+   },
+   {
+    "q": "既定の扱い (missing) で、評価範囲のデータが全部欠けると？",
+    "choices": [
+     "INSUFFICIENT_DATA",
+     "ALARM",
+     "OK"
+    ],
+    "answer": 0,
+    "exp": "missing は、評価範囲がすべて欠けると INSUFFICIENT_DATA になる。",
+    "refs": [
+     "cw.missing.missing"
+    ]
+   },
+   {
+    "q": "EC2 のメモリ使用率を CloudWatch で見るには？",
+    "choices": [
+     "CloudWatch エージェントで送る",
+     "詳細モニタリングを有効にする",
+     "何もしなくてよい"
+    ],
+    "answer": 0,
+    "exp": "エージェントで mem_used_percent を集められる。詳細モニタリングは間隔を 1 分にするもの。",
+    "refs": [
+     "cw.agent.memUsedPct",
+     "ec2.mon.detailed"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "メトリクス",
+    "desc": "時刻ごとの数値の並び。粒度ごとに保持期間が違う (1 分値は 15 日など)。"
+   },
+   {
+    "word": "CloudWatch エージェント",
+    "desc": "OS の中からメモリ・ディスクなどのメトリクスやログを集めて送るソフト。"
+   },
+   {
+    "word": "M out of N",
+    "desc": "直近 N 個のデータ点のうち M 個がしきい値を超えたら ALARM にする設定。連続でなくてよい。"
+   },
+   {
+    "word": "INSUFFICIENT_DATA",
+    "desc": "アラームの状態の 1 つ。データが足りず判定できない。"
+   },
+   {
+    "word": "複合アラーム",
+    "desc": "ほかのアラームの状態を組み合わせて判定するアラーム。通知のノイズを減らせる。"
+   },
+   {
+    "word": "ステータスチェック",
+    "desc": "EC2 を毎分確かめる仕組み。システム・インスタンス・EBS・アプリの 4 種類。"
+   }
+  ]
+ },
+ {
+  "no": 5,
+  "title": "記録と変化 ～CloudTrail・Config～",
+  "map": "記録の書庫",
+  "phase": "Operate",
+  "goal": "誰が何を変えたか・設定が守られているか・AWS 側の予定を追う",
+  "beats": [
+   {
+    "scene": "s5_trail",
+    "speaker": "先輩",
+    "text": "「誰がいつ何を変えたか」は CloudTrail。既定で有効で、イベント履歴で過去 {ct.history.90days}の管理イベントが見られる。",
+    "refs": [
+     "ct.history.default"
+    ]
+   },
+   {
+    "scene": "s5_trail2",
+    "speaker": "先輩",
+    "text": "90 日より長く残すなら証跡 (トレイル) を作る。S3 のオブジェクト操作のようなデータイベントは、既定では記録されない。",
+    "refs": [
+     "ct.history.ongoing",
+     "ct.data.notDefault"
+    ]
+   },
+   {
+    "scene": "s5_config",
+    "speaker": "先輩",
+    "text": "AWS Config は「あるべき設定」をルールにして、リソースが守っているか評価する。ルールと修復をまとめたのがコンフォーマンスパック。",
+    "refs": [
+     "config.rules.what",
+     "config.cp.what"
+    ]
+   },
+   {
+    "scene": "s5_eb",
+    "speaker": "先輩",
+    "text": "イベントを拾って通知や自動処理につなぐのが EventBridge のルール。1 つのルールから複数の宛先へ同時に送れる。",
+    "refs": [
+     "eb.rule.what"
+    ]
+   },
+   {
+    "scene": "s5_health",
+    "speaker": "先輩",
+    "text": "AWS 側の障害や予定は AWS Health。追加料金なしで EventBridge でも受け取れる。専用線のメンテナンスの知らせもここから来る。",
+    "refs": [
+     "health.eventbridge.free",
+     "dx.maint.health"
+    ]
+   },
+   {
+    "scene": "s5_sched",
+    "speaker": "先輩",
+    "text": "EC2 も、AWS の都合で再起動や停止が予定されることがある。そのときはアカウントのメールアドレスに前もって知らせが来る。",
+    "refs": [
+     "ec2.sched.what",
+     "ec2.sched.email"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "CloudTrail のイベント履歴で見られるのは？",
+    "choices": [
+     "過去 90 日の管理イベント",
+     "過去 1 年のすべてのイベント",
+     "過去 7 日のデータイベント"
+    ],
+    "answer": 0,
+    "exp": "イベント履歴はリージョンごとに過去 90 日の管理イベント。長く残すなら証跡を作る。",
+    "refs": [
+     "ct.history.90days"
+    ]
+   },
+   {
+    "q": "AWS Config のルールがすることは？",
+    "choices": [
+     "リソースの設定があるべき姿か評価する",
+     "API の呼び出しを記録する",
+     "料金を予測する"
+    ],
+    "answer": 0,
+    "exp": "Config ルールは理想的な構成を表し、リソースの構成を評価する。",
+    "refs": [
+     "config.rules.what"
+    ]
+   },
+   {
+    "q": "AWS Health のイベントを EventBridge で受け取る費用は？",
+    "choices": [
+     "追加料金なし",
+     "1 件ごとに課金",
+     "上位のサポート契約が必要"
+    ],
+    "answer": 0,
+    "exp": "すべての顧客が追加料金なしで EventBridge 経由で受け取れる。",
+    "refs": [
+     "health.eventbridge.free"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "CloudTrail",
+    "desc": "AWS の操作の記録。既定で有効。イベント履歴は過去 90 日の管理イベント。"
+   },
+   {
+    "word": "証跡 (トレイル)",
+    "desc": "CloudTrail の記録を継続して S3 などに残す設定。"
+   },
+   {
+    "word": "AWS Config",
+    "desc": "リソースの設定を記録し、ルールで評価するサービス。"
+   },
+   {
+    "word": "EventBridge",
+    "desc": "イベントを受けて、条件に合うものを宛先 (通知・自動処理) へ送る仕組み。"
+   },
+   {
+    "word": "AWS Health",
+    "desc": "AWS 側の障害・メンテナンス・予定の知らせ。設定不要で使える。"
+   }
+  ]
+ },
+ {
+  "no": 6,
+  "title": "守りと手当て ～GuardDuty・SSM～",
+  "map": "守りの砦",
+  "phase": "Operate",
+  "goal": "脅威の検知・ポートを開けない保守・バックアップを知る",
+  "beats": [
+   {
+    "scene": "s6_gd",
+    "speaker": "先輩",
+    "text": "GuardDuty は CloudTrail・VPC フローログ・DNS のログを独立した複製で読む。だから自分でフローログを用意しなくても分析が始まる。",
+    "refs": [
+     "gd.src.ctIndependent",
+     "gd.src.flow",
+     "gd.src.dns"
+    ]
+   },
+   {
+    "scene": "s6_sh",
+    "speaker": "先輩",
+    "text": "GuardDuty は全リージョンでの有効化が推奨されている。Security Hub CSPM はベストプラクティスに照らして評価し、検出結果も集める。",
+    "refs": [
+     "gd.allRegions",
+     "sh.cspm.what",
+     "sh.cspm.findings"
+    ]
+   },
+   {
+    "scene": "s6_ssm",
+    "speaker": "先輩",
+    "text": "サーバーの保守は Session Manager で。受信ポートを開けなくてよく、踏み台も SSH 鍵の管理も要らない。",
+    "refs": [
+     "ssm.session.noInbound"
+    ]
+   },
+   {
+    "scene": "s6_vpce",
+    "speaker": "先輩",
+    "text": "非公開 VPC から使うなら ssm・ssmmessages などのエンドポイントを置く。SSM Agent {ssm.vpce.ec2messages} 以降は ssmmessages を使う。",
+    "refs": [
+     "ssm.vpce.privatelink",
+     "ssm.vpce.ssmmessages"
+    ]
+   },
+   {
+    "scene": "s6_patch",
+    "speaker": "先輩",
+    "text": "パッチはメンテナンスウィンドウで時間を決めて当てる。設定方法は Quick Setup のパッチポリシーが推奨だ。",
+    "refs": [
+     "ssm.mw.what",
+     "ssm.patch.policy"
+    ]
+   },
+   {
+    "scene": "s6_backup",
+    "speaker": "先輩",
+    "text": "バックアップは AWS Backup のプランで。Vault Lock のコンプライアンスモードは、猶予期間が過ぎると誰も、AWS も変えられない。",
+    "refs": [
+     "backup.plan.what",
+     "backup.lock.compliance",
+     "backup.lock.grace"
+    ]
+   },
+   {
+    "scene": "s6_rds",
+    "speaker": "先輩",
+    "text": "RDS の自動バックアップは 0〜35 日で保持できる。マルチ AZ のフェイルオーバーは通常 {rds.failover.time}で、DNS の向き先が変わる。",
+    "refs": [
+     "rds.retention.range",
+     "rds.failover.dns"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "Session Manager を使うと、要らなくなるものは？",
+    "choices": [
+     "受信ポートの開放と踏み台",
+     "IAM のロール",
+     "SSM Agent"
+    ],
+    "answer": 0,
+    "exp": "受信ポート・踏み台ホスト・SSH 鍵の管理が要らない。SSM Agent は必要。",
+    "refs": [
+     "ssm.session.noInbound"
+    ]
+   },
+   {
+    "q": "Vault Lock のコンプライアンスモード (猶予期間後) を解除できるのは？",
+    "choices": [
+     "だれもできない (AWS も)",
+     "管理者だけ",
+     "ルートユーザーだけ"
+    ],
+    "answer": 0,
+    "exp": "コンプライアンスモードのロックは、どのユーザーも AWS も変更・削除できない。",
+    "refs": [
+     "backup.lock.compliance"
+    ]
+   },
+   {
+    "q": "RDS マルチ AZ のフェイルオーバーで自動で変わるのは？",
+    "choices": [
+     "DB の DNS レコードの向き先",
+     "アプリの接続文字列",
+     "VPC の CIDR"
+    ],
+    "answer": 0,
+    "exp": "DNS レコードがスタンバイを指すように変わる。だから DNS のキャッシュ時間に注意。",
+    "refs": [
+     "rds.failover.dns",
+     "rds.failover.jvm"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "GuardDuty",
+    "desc": "ログを分析して脅威を検知するサービス。全リージョンでの有効化が推奨。"
+   },
+   {
+    "word": "Security Hub CSPM",
+    "desc": "セキュリティの状態をベストプラクティスに照らして評価し、検出結果を集める。"
+   },
+   {
+    "word": "Session Manager",
+    "desc": "受信ポートを開けずにサーバーへ入れる Systems Manager の機能。"
+   },
+   {
+    "word": "メンテナンスウィンドウ",
+    "desc": "パッチ適用など止まる作業を行う時間帯を決める仕組み。"
+   },
+   {
+    "word": "Vault Lock",
+    "desc": "バックアップを書き換え・削除できなくする (WORM) 仕組み。ガバナンスとコンプライアンスの 2 方式。"
+   },
+   {
+    "word": "マルチ AZ",
+    "desc": "別の AZ に同期スタンバイを置く RDS の構成。スタンバイは読み取りに使えない。"
+   }
+  ]
+ },
+ {
+  "no": 7,
+  "title": "費用の番人",
+  "map": "金庫の町",
+  "phase": "Operate",
+  "goal": "専用線の料金のかかり方と、費用を見張る仕組みを知る",
+  "beats": [
+   {
+    "scene": "s7_port",
+    "speaker": "先輩",
+    "text": "専用線の料金はポート時間とデータ転送アウト。Equinix TY2 の 10G 専用ポートは 1 時間 {price.dx-10g} USD で、通信が無くてもかかる。",
+    "refs": [
+     "dx.price.port_hours"
+    ]
+   },
+   {
+    "scene": "s7_dto",
+    "speaker": "先輩",
+    "text": "AWS からオンプレへの転送は 1 GB {price.dx-dto} USD、AWS へ入る方は無料だ。クロスコネクト代は AWS ではなく施設側が請求する。",
+    "refs": [
+     "dx.price.dti_free",
+     "dx.price.xc_fee"
+    ]
+   },
+   {
+    "scene": "s7_flat",
+    "speaker": "先輩",
+    "text": "専用接続に定額課金が加わった。10G の定額 (ティア 1) は 1 時間 {price.dx-flat10g} USD。課金モードの変更は 6 か月で {dx.flat.switch_limit} 回まで。",
+    "refs": [
+     "dx.flat.dedicated_only"
+    ]
+   },
+   {
+    "scene": "s7_budgets",
+    "speaker": "先輩",
+    "text": "予算は AWS Budgets。実績だけでなく予測でも通知できる。情報の更新は 1 日最大 3 回で、ふつうは前回から 8〜12 時間後だ。",
+    "refs": [
+     "budgets.forecast",
+     "budgets.update"
+    ]
+   },
+   {
+    "scene": "s7_cad",
+    "speaker": "先輩",
+    "text": "いつもと違う使い方は Cost Anomaly Detection が機械学習で見つける。原因はサービス・アカウント・リージョン・使用タイプの軸で調べられる。",
+    "refs": [
+     "cad.ml",
+     "cad.rootCause"
+    ]
+   },
+   {
+    "scene": "s7_co",
+    "speaker": "先輩",
+    "text": "サイズの見直しは Compute Optimizer。オプトインが必要で、CloudWatch の過去 {co.14days}の利用状況を分析する。",
+    "refs": [
+     "co.optin"
+    ]
+   },
+   {
+    "scene": "s7_support",
+    "speaker": "先輩",
+    "text": "サポートプランも変わる。Developer と Business は 2027 年 1 月 1 日に終了すると公式に書かれている。自社の契約を確かめておこう。",
+    "refs": [
+     "ta.devEnd",
+     "ta.bizEnd"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "専用線のポート時間料金がかかるのは？",
+    "choices": [
+     "接続がある時間すべて (通信が無くても)",
+     "通信した時間だけ",
+     "月に 1 回だけ"
+    ],
+    "answer": 0,
+    "exp": "ポート時間料金はトラフィックの有無に関係なく、接続が存在する時間ごとにかかる。",
+    "refs": [
+     "dx.price.port_hours"
+    ]
+   },
+   {
+    "q": "Direct Connect で AWS に入るデータ転送 (イン) の料金は？",
+    "choices": [
+     "無料",
+     "1 GB ごとに課金",
+     "定額"
+    ],
+    "answer": 0,
+    "exp": "AWS へのデータ転送 (イン) は無料。かかるのはアウト。",
+    "refs": [
+     "dx.price.dti_free"
+    ]
+   },
+   {
+    "q": "AWS Budgets の情報が更新される頻度は？",
+    "choices": [
+     "1 日最大 3 回",
+     "毎分",
+     "月に 1 回"
+    ],
+    "answer": 0,
+    "exp": "1 日最大 3 回、通常は前回から 8〜12 時間後。",
+    "refs": [
+     "budgets.update"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "ポート時間",
+    "desc": "Direct Connect の接続が存在する時間に対してかかる料金。通信が無くてもかかる。"
+   },
+   {
+    "word": "データ転送アウト",
+    "desc": "AWS から外へ出るデータ量への料金。Direct Connect 経由は専用の単価。"
+   },
+   {
+    "word": "定額課金 (flat-rate)",
+    "desc": "専用接続を定額で使う課金モード。ティアは接続ごとに自分で選ぶ。"
+   },
+   {
+    "word": "AWS Budgets",
+    "desc": "予算を決め、実績や予測が超えそうなときに通知する。"
+   },
+   {
+    "word": "Cost Anomaly Detection",
+    "desc": "機械学習で、いつもと違う支出を見つけて知らせる。"
+   },
+   {
+    "word": "Compute Optimizer",
+    "desc": "利用状況から、インスタンスなどの適切なサイズを提案する。オプトインが必要。"
+   }
+  ]
+ },
+ {
+  "no": 8,
+  "title": "設計図を描く ～統制と IaC～",
+  "map": "設計の工房",
+  "phase": "Build",
+  "goal": "新しいサービスを、統制の効いた場所にコードで作る準備をする",
+  "beats": [
+   {
+    "scene": "s8_request",
+    "speaker": "部長",
+    "text": "新しい社内サービスを作ってほしい。社内からは専用線で、取引先からはインターネットで使えるようにしたい。(依頼は想定)",
+    "refs": []
+   },
+   {
+    "scene": "s8_org",
+    "speaker": "先輩",
+    "text": "まず置き場所。Organizations の管理アカウントにはワークロードを置かない。SCP は管理アカウントには効かないからね。",
+    "refs": [
+     "org.mgmt.noworkload",
+     "org.scp.mgmt"
+    ]
+   },
+   {
+    "scene": "s8_scp",
+    "speaker": "先輩",
+    "text": "SCP は権限を与えない。できることの上限を決めるガードレールだ。権限そのものは IAM や Identity Center の許可セットで与える。",
+    "refs": [
+     "org.scp.nogrant",
+     "org.scp.guardrail",
+     "sso.ps.template"
+    ]
+   },
+   {
+    "scene": "s8_ct",
+    "speaker": "先輩",
+    "text": "Control Tower のコントロールは 3 種類。予防は SCP など、検出は Config ルール、プロアクティブは CloudFormation フックで動く。",
+    "refs": [
+     "ct.prev.impl",
+     "ct.det.impl",
+     "ct.pro.impl"
+    ]
+   },
+   {
+    "scene": "s8_cfn",
+    "speaker": "先輩",
+    "text": "構築はコードで。CloudFormation の変更セットで、稼働中のリソースへの影響を先に確かめてから反映する。",
+    "refs": [
+     "cfn.cs.preview"
+    ]
+   },
+   {
+    "scene": "s8_drift",
+    "speaker": "先輩",
+    "text": "コンソールで直接いじるとコードとずれる。ドリフト検出で、CloudFormation の外で変わったリソースを見つけられる。",
+    "refs": [
+     "cfn.drift.what"
+    ]
+   },
+   {
+    "scene": "s8_delete",
+    "speaker": "先輩",
+    "text": "DeletionPolicy を書かないリソースはスタック削除で消える。ただし RDS の DB クラスターなどは既定でスナップショットを残す。",
+    "refs": [
+     "cfn.dp.default",
+     "cfn.dp.rds"
+    ]
+   },
+   {
+    "scene": "s8_tags",
+    "speaker": "先輩",
+    "text": "タグはキーと値のラベル。大文字と小文字を区別するので、タグポリシーで書き方をそろえる。",
+    "refs": [
+     "tag.kv",
+     "tag.casesensitive",
+     "org.tagpol.consistent"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "SCP について正しいのは？",
+    "choices": [
+     "権限を与えず、上限を決める",
+     "IAM の代わりに権限を与える",
+     "管理アカウントにも効く"
+    ],
+    "answer": 0,
+    "exp": "SCP は権限を与えない。管理アカウントには影響しない。",
+    "refs": [
+     "org.scp.nogrant",
+     "org.scp.mgmt"
+    ]
+   },
+   {
+    "q": "反映の前に、稼働中のリソースへの影響を確かめる機能は？",
+    "choices": [
+     "変更セット",
+     "ドリフト検出",
+     "スタックポリシー"
+    ],
+    "answer": 0,
+    "exp": "変更セットで影響を事前に確認できる。ドリフト検出は管理外の変更を見つけるもの。",
+    "refs": [
+     "cfn.cs.preview",
+     "cfn.drift.what"
+    ]
+   },
+   {
+    "q": "DeletionPolicy を書かないリソース (RDS クラスター等を除く) はスタック削除で？",
+    "choices": [
+     "削除される",
+     "残る",
+     "スナップショットが残る"
+    ],
+    "answer": 0,
+    "exp": "既定は削除。RDS の DB クラスターなどは例外で Snapshot が既定。",
+    "refs": [
+     "cfn.dp.default",
+     "cfn.dp.rds"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "SCP",
+    "desc": "Organizations で、アカウントで使える権限の上限を決めるポリシー。権限は与えない。"
+   },
+   {
+    "word": "管理アカウント",
+    "desc": "組織を管理するアカウント。SCP が効かないので、ワークロードは置かない。"
+   },
+   {
+    "word": "Control Tower",
+    "desc": "マルチアカウント環境 (ランディングゾーン) とコントロールをまとめて用意するサービス。"
+   },
+   {
+    "word": "変更セット",
+    "desc": "CloudFormation で、反映前に変更の影響を確かめる仕組み。"
+   },
+   {
+    "word": "ドリフト検出",
+    "desc": "CloudFormation の外で変わったリソースを見つける機能。"
+   },
+   {
+    "word": "DeletionPolicy",
+    "desc": "スタック削除のときにリソースを消すか残すかを決める属性。"
+   }
+  ]
+ },
+ {
+  "no": 9,
+  "title": "新サービスを建てる",
+  "map": "建設の丘",
+  "phase": "Build",
+  "goal": "2 つの VPC にまたがる新サービスを既定値に注意して建てる",
+  "beats": [
+   {
+    "scene": "s9_layout",
+    "speaker": "先輩",
+    "text": "入口の ALB は公開 VPC、アプリと DB は非公開 VPC に置く。ALB のターゲットを IP で登録すれば、私設アドレスの別 VPC も指せる。",
+    "refs": [
+     "alb.tg.ip_ranges",
+     "wp.inbound.alb_private"
+    ]
+   },
+   {
+    "scene": "s9_alb",
+    "speaker": "先輩",
+    "text": "ALB のヘルスチェックは既定で {alb.hc.interval}ごと。{alb.hc.unhealthy} 回続けて失敗で異常。全部が異常だと fail open で全ターゲットに送る。",
+    "refs": [
+     "alb.hc.failopen"
+    ]
+   },
+   {
+    "scene": "s9_asg",
+    "speaker": "先輩",
+    "text": "Auto Scaling は既定では ELB のヘルスチェック結果を見ない。アプリが応答しないときに入れ替えたいなら、有効にしておく。",
+    "refs": [
+     "asg.hc.elb",
+     "asg.hc.replace"
+    ]
+   },
+   {
+    "scene": "s9_ebs",
+    "speaker": "先輩",
+    "text": "ディスクは gp3。容量に関係なく {ebs.gp3.iops} と {ebs.gp3.tput} が、ストレージ料金に含まれている。",
+    "refs": []
+   },
+   {
+    "scene": "s9_rds",
+    "speaker": "先輩",
+    "text": "DB は RDS のマルチ AZ に。暗号化は作るときにしか設定できないので最初から有効にする。作った後は KMS キーも変えられない。",
+    "refs": [
+     "rds.enc.create",
+     "rds.enc.key"
+    ]
+   },
+   {
+    "scene": "s9_s3",
+    "speaker": "先輩",
+    "text": "S3 は新しいバケットなら既定でパブリックアクセスを許可しない。2023 年 1 月 5 日以降の新しいオブジェクトは自動で暗号化される。",
+    "refs": [
+     "s3.bpa.default",
+     "s3.enc.2023"
+    ]
+   },
+   {
+    "scene": "s9_secrets",
+    "speaker": "先輩",
+    "text": "DB のパスワードは Secrets Manager でローテーション。証明書は ACM で、有効期間は {acm.validity}。DNS 検証なら自動で更新される。",
+    "refs": [
+     "sm.rot.what",
+     "acm.renew.dns"
+    ]
+   },
+   {
+    "scene": "s9_prefix",
+    "speaker": "先輩",
+    "text": "オンプレから届かせるには、Direct Connect ゲートウェイの許可プレフィックスに範囲を入れる。TGW の関連付けではそれがそのまま広告される。",
+    "refs": [
+     "dx.tgw.allowed_prefixes",
+     "dx.allowed.tgw_advertise"
+    ]
+   },
+   {
+    "scene": "s9_check",
+    "speaker": "先輩",
+    "text": "仕上げに Reachability Analyzer で、意図した経路になっているか確かめる。管理コンソールの「経路」では、わざと壊した設定も試せる。",
+    "refs": [
+     "ra.verify"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "ALB のターゲットが全部異常と判定されたら？",
+    "choices": [
+     "全ターゲットに送る (fail open)",
+     "すべて止める",
+     "固定の応答を返す"
+    ],
+    "answer": 0,
+    "exp": "全ターゲットが異常だと ALB は fail open し、全ターゲットにトラフィックを送る。",
+    "refs": [
+     "alb.hc.failopen"
+    ]
+   },
+   {
+    "q": "RDS の DB インスタンスの暗号化を設定できるのは？",
+    "choices": [
+     "作成するときだけ",
+     "いつでも",
+     "停止中だけ"
+    ],
+    "answer": 0,
+    "exp": "作成時のみ。既存のものはスナップショットの暗号化コピーや Blue/Green で対応する。",
+    "refs": [
+     "rds.enc.create",
+     "rds.enc.snapshot"
+    ]
+   },
+   {
+    "q": "TGW と関連付けた DXGW の許可プレフィックスは？",
+    "choices": [
+     "そのままオンプレへ広告される",
+     "フィルターとして働くだけ",
+     "無視される"
+    ],
+    "answer": 0,
+    "exp": "Transit Gateway 関連付けでは、入力した許可プレフィックスがオンプレに広告される。",
+    "refs": [
+     "dx.allowed.tgw_advertise"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "ALB",
+    "desc": "HTTP/HTTPS を受けて、ターゲットに振り分けるロードバランサー。"
+   },
+   {
+    "word": "ヘルスチェック",
+    "desc": "ターゲットが正常か定期的に確かめる仕組み。既定は 30 秒ごと。"
+   },
+   {
+    "word": "Auto Scaling",
+    "desc": "台数を自動で増減し、異常なインスタンスを入れ替える仕組み。"
+   },
+   {
+    "word": "gp3",
+    "desc": "EBS の汎用 SSD。3,000 IOPS と 125 MiB/s が料金に含まれる。"
+   },
+   {
+    "word": "Secrets Manager",
+    "desc": "パスワードなどの秘密情報を保管し、自動でローテーションする。"
+   },
+   {
+    "word": "ACM",
+    "desc": "SSL/TLS 証明書を発行・更新するサービス。証明書はリージョン単位。"
+   },
+   {
+    "word": "許可プレフィックス",
+    "desc": "Direct Connect ゲートウェイで、オンプレへ広告する (または通す) アドレス範囲。"
+   }
+  ]
+ },
+ {
+  "no": 10,
+  "title": "監視に組み込む",
+  "map": "引き継ぎの橋",
+  "phase": "Build",
+  "goal": "作ったサービスを、運用監視の仕組みに組み込んで引き継ぐ",
+  "beats": [
+   {
+    "scene": "s10_alarms",
+    "speaker": "先輩",
+    "text": "作って終わりじゃない。新サービスにもアラームを付ける。ターゲット追跡のスケーリングなら、アラームは Auto Scaling が作って管理する。",
+    "refs": [
+     "asg.tt.alarms"
+    ]
+   },
+   {
+    "scene": "s10_dash",
+    "speaker": "先輩",
+    "text": "ダッシュボードは、複数のリージョンのリソースも 1 画面で見られる。Systems Manager 側の CloudWatch ダッシュボードは提供が終わった。",
+    "refs": [
+     "cw.dash.what",
+     "ssm.cwdash"
+    ]
+   },
+   {
+    "scene": "s10_logs",
+    "speaker": "先輩",
+    "text": "ログは CloudWatch Logs へ。保持期間は既定で無期限なので、ロググループごとに決める。調べ物は Logs Insights でできる。",
+    "refs": [
+     "logs.retentionDefault",
+     "logs.insights.what"
+    ]
+   },
+   {
+    "scene": "s10_change",
+    "speaker": "先輩",
+    "text": "Change Manager は 2025 年 11 月 7 日から新規の受け付けを終えた。作業してよい日時は Change Calendar で決められる。",
+    "refs": [
+     "ssm.cm.closed",
+     "ssm.cal.what"
+    ]
+   },
+   {
+    "scene": "s10_runbook",
+    "speaker": "先輩",
+    "text": "引き継ぎには、どのアラームで誰が何をするかを書く。管理コンソールの「運用表」に、この基盤の見張りどころをまとめた。",
+    "refs": []
+   },
+   {
+    "scene": "s10_wa",
+    "speaker": "先輩",
+    "text": "迷ったら Well-Architected の 6 つの柱で見直そう。運用上の優秀性・セキュリティ・信頼性・パフォーマンス効率・コスト最適化・持続可能性だ。",
+    "refs": [
+     "wa.six"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "CloudWatch Logs のログの保持期間 (既定) は？",
+    "choices": [
+     "無期限",
+     "30 日",
+     "90 日"
+    ],
+    "answer": 0,
+    "exp": "既定では無期限に保存される。ロググループごとに保持期間を設定できる。",
+    "refs": [
+     "logs.retentionDefault"
+    ]
+   },
+   {
+    "q": "ターゲット追跡スケーリングのアラームを作るのは？",
+    "choices": [
+     "Auto Scaling が自動で",
+     "管理者が手で",
+     "AWS Config"
+    ],
+    "answer": 0,
+    "exp": "ターゲット追跡では Auto Scaling が CloudWatch アラームを作成・管理する。",
+    "refs": [
+     "asg.tt.alarms"
+    ]
+   },
+   {
+    "q": "Well-Architected フレームワークの柱の数は？",
+    "choices": [
+     "6 つ",
+     "5 つ",
+     "7 つ"
+    ],
+    "answer": 0,
+    "exp": "運用上の優秀性・セキュリティ・信頼性・パフォーマンス効率・コスト最適化・持続可能性。",
+    "refs": [
+     "wa.six"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "ダッシュボード",
+    "desc": "メトリクスやアラームを並べて見る画面。複数リージョンのものも 1 つにまとめられる。"
+   },
+   {
+    "word": "CloudWatch Logs",
+    "desc": "ログを集めて保管するサービス。保持期間は既定で無期限。"
+   },
+   {
+    "word": "Logs Insights",
+    "desc": "CloudWatch Logs のログを対話的に検索・分析する機能。"
+   },
+   {
+    "word": "Change Calendar",
+    "desc": "作業してよい・いけない日時の範囲を決める Systems Manager の機能。"
+   },
+   {
+    "word": "Well-Architected",
+    "desc": "6 つの柱で設計を見直すための AWS の考え方と質問集。"
+   }
+  ]
+ },
+ {
+  "no": 11,
+  "title": "iPad からつなぎたい",
+  "map": "検討の丘",
+  "phase": "Plan",
+  "goal": "VPN の無い今の基盤に、iPad からつなぐ案を公式資料で比べる",
+  "beats": [
+   {
+    "scene": "s11_request",
+    "speaker": "部長",
+    "text": "営業から、社外で iPad から社内アプリを見たいと言われた。今は VPN が無いけど、何とかならないか？ (依頼は想定)",
+    "refs": []
+   },
+   {
+    "scene": "s11_now",
+    "speaker": "先輩",
+    "text": "今の構成では、社外の iPad から非公開 VPC のアプリには届かない。入口が無いからだ。候補を公式資料で 1 つずつ確かめよう。",
+    "refs": []
+   },
+   {
+    "scene": "s11_cvpn",
+    "speaker": "先輩",
+    "text": "1 つ目は Client VPN。AWS の手順書には、iOS では OpenVPN のクライアントアプリで設定ファイルを取り込んで接続する方法が載っている。",
+    "refs": [
+     "cvpn.openvpn.ios",
+     "cvpn.ios.import"
+    ]
+   },
+   {
+    "scene": "s11_cvpn2",
+    "speaker": "先輩",
+    "text": "ただし AWS 提供のクライアントは Windows・macOS・Ubuntu だけ。SAML のシングルサインオンとデバイスポスチャには AWS 提供クライアントが要る。",
+    "refs": [
+     "cvpn.awsclient.os",
+     "cvpn.saml.awsclient",
+     "cvpn.awsclient.posture-only"
+    ]
+   },
+   {
+    "scene": "s11_cvpn3",
+    "speaker": "先輩",
+    "text": "だから iPad なら証明書の相互認証が候補だ。利用者ごとに証明書を作れば、辞めた人の分だけ失効できる。AD 認証は iOS での動作が明記されていない。",
+    "refs": [
+     "cvpn.mutual.revoke",
+     "faq.cvpn.mix"
+    ]
+   },
+   {
+    "scene": "s11_tgw",
+    "speaker": "先輩",
+    "text": "Client VPN は Transit Gateway に直接アタッチもできる。送信元 IP が保たれる代わりに、各 VPC にクライアント範囲への戻り経路が要る。",
+    "refs": [
+     "cvpn.tgw.native",
+     "cvpn.tgw.no-snat",
+     "cvpn.tgw.return-route"
+    ]
+   },
+   {
+    "scene": "s11_va",
+    "speaker": "先輩",
+    "text": "2 つ目は Verified Access。Web アプリならブラウザーで使え、VPN は要らない。ただ、iPad を名指しした公式の記載は見つからなかった。",
+    "refs": [
+     "va.gs.browser",
+     "va.what.no-vpn"
+    ]
+   },
+   {
+    "scene": "s11_ws",
+    "speaker": "先輩",
+    "text": "3 つ目は画面を送る方式。WorkSpaces の DCV は iPad の Safari・Chrome の Web Access で使える。iPad アプリは PCoIP 専用で、PCoIP は新規受付終了。",
+    "refs": [
+     "ws.web.ipad-browsers",
+     "ws.clients.ipad-pcoip",
+     "ws.eos.pcoip-new"
+    ]
+   },
+   {
+    "scene": "s11_wsa",
+    "speaker": "先輩",
+    "text": "WorkSpaces Applications (旧 AppStream 2.0) は iPad の Safari・Chrome で接続できると明記。Secure Browser は 2026 年 10 月 29 日に新規受付終了だ。",
+    "refs": [
+     "wsa.req.ipad",
+     "wsb.maint.close"
+    ]
+   },
+   {
+    "scene": "s11_cost",
+    "speaker": "先輩",
+    "text": "費用も公式の料金表で見る。東京の Client VPN は、関連付け 1 時間 {price.cvpn-assoc} USD と、接続 1 本 1 時間 {price.cvpn-conn} USD だ。",
+    "refs": [
+     "cvpn.price.model"
+    ]
+   },
+   {
+    "scene": "s11_decide",
+    "speaker": "先輩",
+    "text": "決め手は、使うアプリの種類・認証の方式・端末の管理。管理コンソールの「iPad 案」に、確かめた事実と未確認の点を並べた。",
+    "refs": []
+   }
+  ],
+  "quiz": [
+   {
+    "q": "SAML のシングルサインオンで Client VPN に入るには？",
+    "choices": [
+     "AWS 提供クライアントが必須 (iOS 版は無い)",
+     "どの OpenVPN アプリでもよい",
+     "ブラウザーだけでよい"
+    ],
+    "answer": 0,
+    "exp": "SAML フェデレーション認証は AWS 提供クライアントが必要。対応 OS は Windows・macOS・Ubuntu。",
+    "refs": [
+     "cvpn.saml.awsclient",
+     "cvpn.awsclient.os"
+    ]
+   },
+   {
+    "q": "Client VPN を TGW に直接アタッチしたとき、必要になるのは？",
+    "choices": [
+     "各 VPC にクライアント範囲への戻り経路",
+     "セキュリティグループの参照",
+     "NAT ゲートウェイ"
+    ],
+    "answer": 0,
+    "exp": "送信元 IP が保たれるので、VPC 側にクライアント CIDR 宛ての戻り経路が要る。SG による認可は使えない。",
+    "refs": [
+     "cvpn.tgw.return-route",
+     "cvpn.tgw.no-sg"
+    ]
+   },
+   {
+    "q": "WorkSpaces の iPad アプリが使うプロトコルは？",
+    "choices": [
+     "PCoIP だけ",
+     "DCV だけ",
+     "両方"
+    ],
+    "answer": 0,
+    "exp": "iPad アプリは PCoIP のみ。DCV の WorkSpaces へは iPad から Web Access を使う。",
+    "refs": [
+     "ws.clients.ipad-pcoip"
+    ]
+   }
+  ],
+  "terms": [
+   {
+    "word": "Client VPN",
+    "desc": "OpenVPN 系のクライアントで AWS とオンプレのリソースへ接続するマネージド VPN。"
+   },
+   {
+    "word": "相互認証",
+    "desc": "Client VPN で、利用者ごとの証明書で認証する方式。証明書を個別に失効できる。"
+   },
+   {
+    "word": "デバイスポスチャ",
+    "desc": "端末の状態を確かめてから接続を認める機能。AWS 提供クライアントが必要。"
+   },
+   {
+    "word": "Verified Access",
+    "desc": "VPN を使わずに、要求ごとに評価してアプリへ入れるサービス。"
+   },
+   {
+    "word": "WorkSpaces",
+    "desc": "クラウドの仮想デスクトップ。DCV と PCoIP の 2 つのプロトコルがある。"
+   },
+   {
+    "word": "WorkSpaces Applications",
+    "desc": "旧 AppStream 2.0。アプリの画面をブラウザーへ送る。iPad の Safari・Chrome に対応。"
+   }
+  ]
+ },
+ {
+  "no": 12,
+  "title": "情報の鮮度を保つ",
+  "map": "見張りの塔",
+  "phase": "Plan",
+  "goal": "変わり続ける公式情報を、確かめて取り込む方法を知る",
+  "beats": [
+   {
+    "scene": "s12_change",
+    "speaker": "先輩",
+    "text": "この調査のあいだにも、Direct Connect には定額課金と BGP 経路の可視化が加わった。AWS の仕様は止まらない。",
+    "refs": [
+     "dx.routes.visibility",
+     "dx.flat.dedicated_only"
+    ]
+   },
+   {
+    "scene": "s12_sources",
+    "speaker": "先輩",
+    "text": "だから、このゲームの事実は出典ページの英文の一節と組で持っている。{catalog.sources} ページ、{catalog.facts} 件だ。",
+    "refs": []
+   },
+   {
+    "scene": "s12_md",
+    "speaker": "先輩",
+    "text": "AWS のドキュメントには公式の Markdown 版がある。.html を .md に変えた場所だ。これを取り直して、基準の本文と比べる。",
+    "refs": []
+   },
+   {
+    "scene": "s12_rss",
+    "speaker": "先輩",
+    "text": "各ガイドの更新履歴 (Release notes) の RSS {catalog.feeds} 本と、新着情報 What's New、料金表の Price List API も一緒に見る。",
+    "refs": []
+   },
+   {
+    "scene": "s12_verdict",
+    "speaker": "先輩",
+    "text": "一節が見つからなければ「要確認」。差分と近い行を見て内容を確かめ、「反映」する。反映した値は台詞にもすぐ出る。",
+    "refs": []
+   },
+   {
+    "scene": "s12_routine",
+    "speaker": "先輩",
+    "text": "確認は U キーでいつでもできる。結果は HTML の報告書に書き出せるから、チームでも同じものを見られる。",
+    "refs": []
+   }
+  ],
+  "quiz": [
+   {
+    "q": "AWS ドキュメントの Markdown 版の場所は？",
+    "choices": [
+     ".html を .md に変える",
+     "末尾に ?md を付ける",
+     "公開されていない"
+    ],
+    "answer": 0,
+    "exp": "各ページに Markdown 版があり、.html を .md に変えた URL で取れる。",
+    "refs": []
+   },
+   {
+    "q": "確認で「要確認」になるのは？",
+    "choices": [
+     "使っている事実の一節が見つからないとき",
+     "ページが少しでも変わったとき",
+     "料金が下がったとき"
+    ],
+    "answer": 0,
+    "exp": "本文が変わっても一節が残っていれば「本文に変化」。一節が消えたら「要確認」。",
+    "refs": []
+   },
+   {
+    "q": "「反映」すると何が変わる？",
+    "choices": [
+     "その本文が次の比べる基準になり、値が台詞にも出る",
+     "公式サイトが書き換わる",
+     "何も変わらない"
+    ],
+    "answer": 0,
+    "exp": "反映した本文と値は %APPDATA% に保存され、次の確認の基準になる。",
+    "refs": []
+   }
+  ],
+  "terms": [
+   {
+    "word": "Release notes",
+    "desc": "各ドキュメントの更新履歴。RSS で配られている。"
+   },
+   {
+    "word": "What's New",
+    "desc": "AWS 全体の新着情報。RSS で配られている。"
+   },
+   {
+    "word": "Price List API",
+    "desc": "認証なしで取れる AWS の料金表。リージョン・サービスごとの CSV/JSON。"
+   },
+   {
+    "word": "要確認",
+    "desc": "使っている事実の一節が、取り直した本文に見つからない状態。"
+   },
+   {
+    "word": "反映",
+    "desc": "取り直した本文を新しい基準にすること。値が変わればゲームにも出る。"
+   }
+  ]
+ }
+]

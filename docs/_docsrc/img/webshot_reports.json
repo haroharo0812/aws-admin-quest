@@ -1,0 +1,6 @@
+{ "out": "C:/Users/HideoA/Desktop/Calude/aws-admin-quest/docs/_docsrc/img", "width": 1280, "height": 900,
+  "steps": [
+    {"goto": "file:///C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/aws_report.html"}, {"wait": 800}, {"shot": "r01_verify_report"},
+    {"eval": "window.scrollTo(0, 900)"}, {"wait": 400}, {"shot": "r02_verify_report_2"},
+    {"goto": "file:///C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/aws_research.html"}, {"wait": 800}, {"shot": "r03_research_doc"}
+  ] }

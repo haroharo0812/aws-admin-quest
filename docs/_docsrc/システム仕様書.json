@@ -1,0 +1,1639 @@
+{
+ "system": "AWS 管理者クエスト ～運用監視と新規構築～",
+ "doc": "システム仕様書",
+ "subtitle": "Equinix 経由の Direct Connect・公開/非公開 VPC 分離の AWS 基盤で、運用監視と新規構築をドット絵とクイズで学ぶ",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "AWS 管理者クエスト 1.0.0 (AwsAdminQuest.exe)"
+  ],
+  [
+   "動作環境",
+   "Windows 10/11・.NET 10 (net10.0-windows)"
+  ]
+ ],
+ "history": [
+  [
+   "第 1.0 版",
+   "2026-10-25",
+   "初版"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "目的",
+     "break": false,
+     "blocks": [
+      {
+       "p": "AWS 管理者が担当する既存基盤の運用監視と、新しいサービスの構築の要点を、架空の会社の AWS 基盤を題材に、アニメーション・クイズ・試せる道具で学べるようにする。学習内容の事実は AWS 公式サイトで確かめたものに限り、アプリの中から公式サイトを取り直して変化を確かめ、反映できるようにする。"
+      }
+     ]
+    },
+    {
+     "title": "対象業務と利用者",
+     "break": false,
+     "blocks": [
+      {
+       "items": [
+        [
+         "対象業務",
+         "AWS 基盤 (Direct Connect・Transit Gateway・VPC・CloudWatch・CloudTrail・Config・GuardDuty・Systems Manager・費用管理・IaC・iPad からの接続方式の検討) の運用監視と構築の学習"
+        ],
+        [
+         "利用者",
+         "AWS 管理者 (またはその候補者)。1 台の Windows PC で 1 人が使う"
+        ],
+        [
+         "題材",
+         "本社と AWS を Equinix TY2 の Direct Connect で接続、公開 VPC と非公開 VPC に分離、VPN なし (iPad 接続を検討中) の架空の会社"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "範囲",
+     "break": false,
+     "blocks": [
+      {
+       "h3": "対象"
+      },
+      {
+       "ul": [
+        "12 ステージ・92 コマ・クイズ 36 問・用語 68 語",
+        "管理コンソール 5 タブ (経路のたどり・アラーム評価・iPad 案の比較・料金の目安・運用表)",
+        "公式情報の確認 (出典 217 ページ・更新履歴 17 本・What's New・Price List 2 本) と反映・取消・報告書",
+        "コマンドライン (--verify・--research・--shots)、事前調査の取り込みツール (tools/Capture)"
+       ]
+      },
+      {
+       "h3": "対象外"
+      },
+      {
+       "ul": [
+        "実際の AWS アカウントへの接続・操作 (API 呼び出しや認証は一切しない)",
+        "利用者の管理・ログイン・複数人での共有",
+        "データベース (SQL Server 等) の利用",
+        "台詞・クイズ本文の自動書き換え (取り直した値は {key} の差し込みにだけ使う)"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "前提",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "事実は 2026-10-12 に確かめたもの (catalog の capturedAt)。題材の会社の細部は想定である。",
+        "公式情報の確認には docs.aws.amazon.com・aws.amazon.com・pricing.us-east-1.amazonaws.com への HTTPS 接続が要る。",
+        "docs.aws.amazon.com は .html を .md に変えた URL で公式の Markdown 版を取得できる前提で作っている。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "構成図",
+     "break": false,
+     "blocks": [
+      {
+       "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 350\" width=\"700\" height=\"350\" font-family=\"Yu Gothic UI, Meiryo, sans-serif\"><defs><marker id=\"ar\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#52606d\"/></marker></defs><rect x=\"0\" y=\"0\" width=\"700\" height=\"350\" fill=\"#ffffff\"/><line x1=\"140\" y1=\"42\" x2=\"190\" y2=\"42\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><line x1=\"275\" y1=\"64\" x2=\"275\" y2=\"100\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><line x1=\"360\" y1=\"125\" x2=\"420\" y2=\"125\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><line x1=\"550\" y1=\"150\" x2=\"550\" y2=\"190\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"550\" y=\"167\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">読む</text><line x1=\"275\" y1=\"150\" x2=\"275\" y2=\"190\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"275\" y=\"167\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">保存</text><line x1=\"550\" y1=\"150\" x2=\"550\" y2=\"280\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"550\" y=\"212\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">HTTPS GET</text><line x1=\"275\" y1=\"150\" x2=\"275\" y2=\"280\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"275\" y=\"212\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">書き出し</text><line x1=\"150\" y1=\"215\" x2=\"420\" y2=\"215\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"285\" y=\"212\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">生成</text><rect x=\"20\" y=\"20\" width=\"120\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"80.0\" y=\"39.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">利用者</text><text x=\"80.0\" y=\"54.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">キーボード・マウス</text><rect x=\"190\" y=\"20\" width=\"170\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"275.0\" y=\"39.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">GameForm</text><text x=\"275.0\" y=\"54.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">WinForms 窓・約 60fps</text><rect x=\"190\" y=\"100\" width=\"170\" height=\"50\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"275.0\" y=\"122.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">Scenes / Engine / Art</text><text x=\"275.0\" y=\"137.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">8 画面・PixelCanvas・Sfx</text><rect x=\"420\" y=\"100\" width=\"260\" height=\"50\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"550.0\" y=\"122.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">AwsQuest.Core</text><text x=\"550.0\" y=\"137.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">Content・Official・Net・Monitor・Plan</text><rect x=\"420\" y=\"190\" width=\"260\" height=\"50\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"550.0\" y=\"212.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">埋め込みリソース</text><text x=\"550.0\" y=\"227.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">official-catalog.json・baseline 217・unverified</text><rect x=\"190\" y=\"190\" width=\"170\" height=\"50\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"275.0\" y=\"212.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">%APPDATA%\\AwsAdminQuest</text><text x=\"275.0\" y=\"227.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">progress.json・official\\</text><rect x=\"420\" y=\"280\" width=\"260\" height=\"50\" rx=\"6\" fill=\"#f4f6f8\" stroke=\"#7b8794\"/><text x=\"550.0\" y=\"302.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">AWS 公式サイト</text><text x=\"550.0\" y=\"317.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">docs .md・RSS・What&#x27;s New・Price List CSV</text><rect x=\"190\" y=\"280\" width=\"170\" height=\"50\" rx=\"6\" fill=\"#f4f6f8\" stroke=\"#7b8794\"/><text x=\"275.0\" y=\"302.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">出力</text><text x=\"275.0\" y=\"317.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">HTML 報告書・PNG</text><rect x=\"20\" y=\"190\" width=\"130\" height=\"50\" rx=\"6\" fill=\"#fff8e1\" stroke=\"#7b8794\"/><text x=\"85.0\" y=\"212.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">tools/Capture</text><text x=\"85.0\" y=\"227.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">控えの作り直し</text></svg>",
+       "cap": "システム構成",
+       "desc": "WinForms の窓 (GameForm) が画面 (Scenes) を回し、UI に依存しない AwsQuest.Core が台本・公式情報の比較・ネットワークの模型・アラーム評価を受け持つ。公式サイトへは確認のときだけ HTTPS で GET する。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "言語・UI",
+          "C# / Windows Forms (.NET 10、net10.0-windows)"
+         ],
+         [
+          "Core",
+          ".NET 10 (net10.0) のクラスライブラリ"
+         ],
+         [
+          "外部パッケージ",
+          "なし (System.Text.Json・HttpClient・XDocument など標準のみ)"
+         ],
+         [
+          "描画",
+          "384×216 の Bitmap に 16 色パレット (PICO-8 と同じ並び) で描き、整数倍で拡大。文字は ＭＳ ゴシックをアンチエイリアスなしで描く"
+         ],
+         [
+          "音",
+          "矩形波を WAV に組み立てて SoundPlayer で鳴らす (Blip・Select・Confirm・Correct・Wrong・Clear の 6 種)"
+         ],
+         [
+          "版",
+          "AwsQuest.App: Version 1.0.0、AssemblyName AwsAdminQuest、Product「AWS 管理者クエスト ～運用監視と新規構築～」"
+         ]
+        ],
+        "widths": [
+         "35mm",
+         "145mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "動作環境",
+     "break": false,
+     "blocks": [
+      {
+       "p": "Windows 10 / 11、.NET 10 ランタイム (dist は framework-dependent 発行)。ビルドには .NET 10 SDK が要る。データベースは使わない。"
+      }
+     ]
+    },
+    {
+     "title": "ソリューション構成",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "プロジェクト",
+         "種類",
+         "役割"
+        ],
+        "rows": [
+         [
+          "src/AwsQuest.Core",
+          "クラスライブラリ (net10.0)",
+          "台本・公式情報 (カタログ・取得と比較・行差分・RSS・Price List・反映の保存・報告書)・ネットワークの模型と経路のたどり・アラーム評価・iPad 案と運用表・ドット絵の定義。事前調査の結果を埋め込む"
+         ],
+         [
+          "src/AwsQuest.App",
+          "WinExe (net10.0-windows)",
+          "窓・画面・描画・音・自動撮影・コマンドライン"
+         ],
+         [
+          "tests/AwsQuest.Tests",
+          "Exe (net10.0-windows)",
+          "自前のテストランナー (55 件 + --live)、アイコン生成"
+         ],
+         [
+          "tools/Capture",
+          "Exe (net10.0)",
+          "事前調査の取り込み (全出典を取り直して控えとハッシュを作る)"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "38mm",
+         "102mm"
+        ]
+       }
+      },
+      {
+       "p": "ソリューションファイルは AwsQuest.slnx。そのほか docs/調査メモ.html (--research の出力)、docs/screenshots (--shots の出力 113 枚)、docs/提案資料 (iPad 接続方式の提案 pptx と生成スクリプト)、起動.cmd がある。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "機能一覧",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "機能",
+         "概要"
+        ],
+        "rows": [
+         [
+          "F-01",
+          "タイトル・メニュー",
+          "各画面への入口、公式情報の状態と総得点の表示"
+         ],
+         [
+          "F-02",
+          "ステージ選択",
+          "12 ステージの解放判定・選択・出発"
+         ],
+         [
+          "F-03",
+          "ステージ再生",
+          "コマのアニメーションと台詞の 1 文字ずつの表示、{key} の差し込み、出典の札、自動再生"
+         ],
+         [
+          "F-04",
+          "クイズ",
+          "3 択 × 3 問、選択肢の並べ替え、選び直し、解説"
+         ],
+         [
+          "F-05",
+          "採点と記録",
+          "得点・★の計算、クリアと最高点の保存"
+         ],
+         [
+          "F-06",
+          "用語ずかん",
+          "クリア済みステージの用語の表示"
+         ],
+         [
+          "F-07",
+          "経路のたどり",
+          "8 本の通信を区間ごとにたどり、6 種の故障と 2 種の Client VPN 案を入れて結果を見る"
+         ],
+         [
+          "F-08",
+          "アラーム評価",
+          "CloudWatch アラームの評価を公式の決まりどおりに再現 (欠けたデータの扱い 4 種)"
+         ],
+         [
+          "F-09",
+          "iPad 案の比較",
+          "12 案の判定・理由・未確認点・根拠の状態・単価"
+         ],
+         [
+          "F-10",
+          "料金の目安",
+          "Price List の単価で専用線・転送・Client VPN の月額を計算"
+         ],
+         [
+          "F-11",
+          "運用表",
+          "見張りどころ 13 項目"
+         ],
+         [
+          "F-12",
+          "公式情報の確認",
+          "出典 217・RSS 17・What's New・Price List 2 本を取り直して基準と比べる"
+         ],
+         [
+          "F-13",
+          "反映・取消・既読",
+          "取り直した本文と値を新しい基準にする / 事前調査に戻す / 新着を既読にする"
+         ],
+         [
+          "F-14",
+          "差分表示",
+          "基準と取り直した本文の行差分 (前後 2 行)"
+         ],
+         [
+          "F-15",
+          "報告書の書き出し",
+          "確認結果の HTML (画面の R / --verify)"
+         ],
+         [
+          "F-16",
+          "事前調査の一覧",
+          "--research で出典・事実・一節・使用数の HTML"
+         ],
+         [
+          "F-17",
+          "自動撮影",
+          "--shots で全 113 画面を PNG"
+         ],
+         [
+          "F-18",
+          "共通操作",
+          "全画面・画面保存・音・文字の速さ・操作説明"
+         ],
+         [
+          "F-19",
+          "事前調査の取り込み",
+          "tools/Capture で控え (baseline) とハッシュ・料金を作り直す"
+         ]
+        ],
+        "widths": [
+         "14mm",
+         "40mm",
+         "126mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "機能ごとの処理概要",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "機能",
+         "入力",
+         "処理",
+         "出力",
+         "例外"
+        ],
+        "rows": [
+         [
+          "F-03 ステージ再生",
+          "Stage と開始コマ",
+          "台詞を TextSpeed (文字/秒) で出す。Facts.Fill で {key} を値に置換。Beat の Refs と台詞中の {key} を拠りどころとし、FactBook.Flags で Verified 以外があれば札を橙にする。同じ Scene 名が続くと ArtTime を引き継ぐ。自動再生は台詞が出きって 2.6 秒後に次へ",
+          "画面描画。最後のコマの次は QuizScene",
+          "—"
+         ],
+         [
+          "F-04 クイズ",
+          "Stage の Quiz",
+          "問題ごとに選択肢の並びを乱数で入れ替える (自動撮影では種を固定)。選んだ表示位置を元の添字に戻して正誤判定。誤答は除外して選び直し可。正解までの回数を記録",
+          "全問後に ResultScene",
+          "誤答済み・回答済みの選択は無視"
+         ],
+         [
+          "F-05 採点と記録",
+          "各問の回数",
+          "1 回目 150 点・2 回目 50 点・3 回目 0 点。★ = 一発正解数×3÷問題数。Record でクリアにし、最高点と一発正解数は大きい方を残す",
+          "progress.json",
+          "保存の失敗は無視して続行"
+         ],
+         [
+          "F-07 経路のたどり",
+          "通信 (Flow)・故障フラグ",
+          "NetworkModel(faults) を作り Tracer.Trace で区間ごとに判定 (処理仕様を参照)",
+          "区間の一覧・結果・見張りどころ",
+          "ループ防止に手数の上限あり"
+         ],
+         [
+          "F-08 アラーム評価",
+          "データ点 10・N・M・扱い",
+          "AlarmEvaluator.Timeline で各点の時点の状態を求める (評価範囲 N+2 点)",
+          "状態の並びと理由・推定の印",
+          "1≦M≦N 以外は例外 (画面側で範囲を制限)"
+         ],
+         [
+          "F-12 公式情報の確認",
+          "カタログ・基準 (state)",
+          "OfficialVerifier.RunAsync が同時 6 本で取得し、出典は Compare、RSS は既読日より新しい項目、What's New は 47 語で題名を絞り込み、Price List は usageType と説明の語で単価を照合",
+          "VerifyReport・state の Checks 更新",
+          "個々の取得失敗は「取得失敗」として続行。取りやめはキャンセル"
+         ],
+         [
+          "F-13 反映",
+          "SourceResult",
+          "取り直した本文を text\\<ID>.txt に保存し、ハッシュと値 (取り出せた値・変わらなかった値) と一節が見つからない事実を Accepted に記録。取消は Accepted・Checks・本文ファイルを消す",
+          "state.json・text\\",
+          "本文の無い結果 (取得失敗) は反映しない"
+         ],
+         [
+          "F-15 報告書",
+          "VerifyReport",
+          "ReportWriter.Report で HTML (件数・出典ごとの結果・差分・近い行・更新履歴・What's New・料金)。外部リンクは target=_blank",
+          "HTML ファイル",
+          "—"
+         ],
+         [
+          "F-19 取り込み",
+          "カタログ",
+          "全出典を取得・正規化して baseline\\<ID>.txt とハッシュを書き、一節の有無・Pattern の値を検査。RSS の最新 10 件、What's New の関係 30 件、料金を取り直してカタログを書き直す",
+          "Data\\official-catalog.json・baseline\\",
+          "見つからない一節・取れない値・料金の変化を問題一覧として出す"
+         ]
+        ],
+        "widths": [
+         "26mm",
+         "26mm",
+         "70mm",
+         "30mm",
+         "28mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "画面一覧",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "クラス / ファイル",
+         "役割"
+        ],
+        "rows": [
+         [
+          "SC-01",
+          "TitleScene.cs",
+          "タイトル・メニュー"
+         ],
+         [
+          "SC-02",
+          "MapScene.cs",
+          "ステージ選択 (Nodes 12 点の座標を持つ)"
+         ],
+         [
+          "SC-03",
+          "StageScene.cs",
+          "コマの再生"
+         ],
+         [
+          "SC-04",
+          "QuizScene.cs",
+          "クイズ"
+         ],
+         [
+          "SC-05",
+          "ResultScene.cs",
+          "結果"
+         ],
+         [
+          "SC-06",
+          "GlossaryScene.cs",
+          "用語ずかん"
+         ],
+         [
+          "SC-07",
+          "ConsoleScene.cs",
+          "管理コンソール 5 タブ"
+         ],
+         [
+          "SC-08",
+          "OfficialScene.cs",
+          "公式情報の確認 4 表示と差分"
+         ],
+         [
+          "SC-09",
+          "Engine/Ui.cs (Help)・GameForm.cs",
+          "操作説明の重ね表示・窓"
+         ]
+        ],
+        "widths": [
+         "16mm",
+         "70mm",
+         "94mm"
+        ]
+       }
+      },
+      {
+       "p": "全画面は Scene の派生で、Update(dt)・Draw(PixelCanvas)・Key(Keys)・Click(x, y, button)・Leave() を持つ。Game.Go で画面を切り替え、通常は 0.25 秒の暗転を挟む (自動撮影では暗転なし)。"
+      }
+     ]
+    },
+    {
+     "title": "画面遷移",
+     "break": false,
+     "blocks": [
+      {
+       "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 700 430\" width=\"700\" height=\"430\" font-family=\"Yu Gothic UI, Meiryo, sans-serif\"><defs><marker id=\"ar\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#52606d\"/></marker></defs><rect x=\"0\" y=\"0\" width=\"700\" height=\"430\" fill=\"#ffffff\"/><line x1=\"301\" y1=\"54\" x2=\"169\" y2=\"100\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"235\" y=\"74\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">Enter</text><line x1=\"360\" y1=\"54\" x2=\"340\" y2=\"130\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"350\" y=\"89\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">C</text><line x1=\"362\" y1=\"54\" x2=\"338\" y2=\"230\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"350\" y=\"139\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">U</text><line x1=\"404\" y1=\"54\" x2=\"536\" y2=\"130\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"470\" y=\"89\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">メニュー</text><line x1=\"105\" y1=\"144\" x2=\"105\" y2=\"190\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"105\" y=\"164\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">Enter</text><line x1=\"105\" y1=\"234\" x2=\"105\" y2=\"280\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"105\" y=\"254\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">最後のコマの後</text><line x1=\"105\" y1=\"324\" x2=\"105\" y2=\"370\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"105\" y=\"344\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">全問正解後</text><line x1=\"105\" y1=\"370\" x2=\"105\" y2=\"144\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"105\" y=\"254\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">Enter</text><line x1=\"170\" y1=\"126\" x2=\"500\" y2=\"147\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"335\" y=\"134\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">G</text><line x1=\"388\" y1=\"274\" x2=\"522\" y2=\"330\" stroke=\"#52606d\" stroke-width=\"1.4\" marker-end=\"url(#ar)\"/><text x=\"455\" y=\"299\" font-size=\"10\" fill=\"#323f4b\" text-anchor=\"middle\" paint-order=\"stroke\" stroke=\"#fff\" stroke-width=\"3\">O / R</text><rect x=\"300\" y=\"10\" width=\"130\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"365.0\" y=\"29.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">タイトル</text><text x=\"365.0\" y=\"44.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">TitleScene</text><rect x=\"40\" y=\"100\" width=\"130\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"105.0\" y=\"119.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">マップ</text><text x=\"105.0\" y=\"134.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">MapScene</text><rect x=\"40\" y=\"190\" width=\"130\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"105.0\" y=\"209.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">ステージ</text><text x=\"105.0\" y=\"224.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">StageScene</text><rect x=\"40\" y=\"280\" width=\"130\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"105.0\" y=\"299.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">クイズ</text><text x=\"105.0\" y=\"314.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">QuizScene</text><rect x=\"40\" y=\"370\" width=\"130\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"105.0\" y=\"389.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">結果</text><text x=\"105.0\" y=\"404.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">ResultScene</text><rect x=\"260\" y=\"130\" width=\"150\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"335.0\" y=\"149.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">管理コンソール</text><text x=\"335.0\" y=\"164.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">ConsoleScene (C)</text><rect x=\"260\" y=\"230\" width=\"150\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"335.0\" y=\"249.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">公式情報の確認</text><text x=\"335.0\" y=\"264.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">OfficialScene (U)</text><rect x=\"500\" y=\"130\" width=\"150\" height=\"44\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#7b8794\"/><text x=\"575.0\" y=\"149.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">用語ずかん</text><text x=\"575.0\" y=\"164.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">GlossaryScene (G)</text><rect x=\"500\" y=\"230\" width=\"150\" height=\"44\" rx=\"6\" fill=\"#fff8e1\" stroke=\"#7b8794\"/><text x=\"575.0\" y=\"249.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">操作説明</text><text x=\"575.0\" y=\"264.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">F1 (重ね表示)</text><rect x=\"480\" y=\"330\" width=\"190\" height=\"44\" rx=\"6\" fill=\"#f4f6f8\" stroke=\"#7b8794\"/><text x=\"575.0\" y=\"349.0\" font-size=\"12\" font-weight=\"bold\" fill=\"#1f2933\" text-anchor=\"middle\">既定のブラウザー</text><text x=\"575.0\" y=\"364.0\" font-size=\"9.5\" fill=\"#52606d\" text-anchor=\"middle\">出典ページ・報告書 (O / R)</text></svg>",
+       "cap": "画面遷移",
+       "desc": "機能説明書と同じ遷移。管理コンソール・公式情報の確認・用語ずかんは「もどり先を作る関数」を受け取り、Esc でそこへもどる。"
+      }
+     ]
+    },
+    {
+     "title": "入力の検証規則",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "規則"
+        ],
+        "rows": [
+         [
+          "文字の速さ",
+          "10〜120 文字/秒 (10 ずつ)"
+         ],
+         [
+          "アラームの N",
+          "1〜5"
+         ],
+         [
+          "アラームの M",
+          "1〜N (N を下げると M も下げる)"
+         ],
+         [
+          "料金の人数",
+          "1〜1,000 (20 人までは 1 ずつ、それを超えると 10 ずつ)"
+         ],
+         [
+          "クイズの数字キー",
+          "1〜3 (表示中の選択肢の数まで)"
+         ],
+         [
+          "ステージの選択",
+          "未解放は出発不可"
+         ],
+         [
+          "公式情報の操作",
+          "取得中は Esc 以外を受け付けない。A・B・D・K・R は確認結果があるときだけ"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "140mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "データベース",
+     "break": false,
+     "blocks": [
+      {
+       "p": "本アプリはデータベース (SQL Server 等) を使わない。永続化はすべて JSON とテキストのファイルで行い、事前調査の結果は実行ファイル (AwsQuest.Core.dll) に埋め込む。"
+      }
+     ]
+    },
+    {
+     "title": "保存先",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "場所",
+         "書く時",
+         "内容"
+        ],
+        "rows": [
+         [
+          "progress.json",
+          "%APPDATA%\\AwsAdminQuest\\",
+          "クイズの結果・音・文字の速さの変更時、終了時",
+          "GameProgress"
+         ],
+         [
+          "state.json",
+          "%APPDATA%\\AwsAdminQuest\\official\\",
+          "確認・反映・取消・既読・料金の反映時",
+          "OfficialState (一時ファイルに書いて置き換え)"
+         ],
+         [
+          "text\\<出典ID>.txt",
+          "%APPDATA%\\AwsAdminQuest\\official\\",
+          "反映時 (取消で削除)",
+          "反映した本文 (正規化済み・UTF-8)"
+         ],
+         [
+          "official-check-*.html",
+          "%TEMP%\\AwsAdminQuest\\",
+          "R キー",
+          "確認の報告書"
+         ],
+         [
+          "awsquest_*.png",
+          "ピクチャ\\AwsAdminQuest\\",
+          "F12",
+          "画面の保存"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "50mm",
+         "50mm",
+         "46mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "progress.json (GameProgress)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "型",
+         "説明"
+        ],
+        "rows": [
+         [
+          "Stages",
+          "Dictionary<int, StageRecord>",
+          "ステージ番号 → 記録"
+         ],
+         [
+          "Stages[n].Cleared",
+          "bool",
+          "クリア済み"
+         ],
+         [
+          "Stages[n].BestScore",
+          "int",
+          "最高点"
+         ],
+         [
+          "Stages[n].BestCorrect",
+          "int",
+          "最多の一発正解数"
+         ],
+         [
+          "Muted",
+          "bool",
+          "音を消す"
+         ],
+         [
+          "TextSpeed",
+          "int",
+          "文字/秒 (既定 40)"
+         ]
+        ],
+        "widths": [
+         "50mm",
+         "50mm",
+         "80mm"
+        ]
+       }
+      },
+      {
+       "p": "読めない・壊れているときは空で始める (例外は握りつぶす)。"
+      }
+     ]
+    },
+    {
+     "title": "state.json (OfficialState)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "型",
+         "説明"
+        ],
+        "rows": [
+         [
+          "Accepted",
+          "Dictionary<string, AcceptedSource>",
+          "出典ID → 反映の記録"
+         ],
+         [
+          "Accepted[].Hash",
+          "string",
+          "反映した本文の SHA-256"
+         ],
+         [
+          "Accepted[].AcceptedAt",
+          "DateTime",
+          "反映日時"
+         ],
+         [
+          "Accepted[].Values",
+          "Dictionary<string,string>",
+          "事実 key → 反映時の値"
+         ],
+         [
+          "Accepted[].Missing",
+          "List<string>",
+          "反映した本文に一節が無かった事実"
+         ],
+         [
+          "Checks",
+          "Dictionary<string, CheckRecord>",
+          "出典ID → 最後の確認の結果"
+         ],
+         [
+          "Checks[].Status",
+          "SourceStatus",
+          "Same / TextChanged / FactChanged / Failed"
+         ],
+         [
+          "Checks[].CheckedAt / Hash / Error",
+          "DateTime / string / string?",
+          "確認日時・本文のハッシュ・エラー"
+         ],
+         [
+          "Checks[].Missing / Changed",
+          "List / Dictionary",
+          "一節が無い事実 / 値が変わった事実と新しい値"
+         ],
+         [
+          "Checks[].Added / Removed / Accepted",
+          "int / int / bool",
+          "増減した行数・反映済みか"
+         ],
+         [
+          "LastCheck",
+          "DateTime?",
+          "最後の確認日時"
+         ],
+         [
+          "FeedSeen",
+          "Dictionary<string,string>",
+          "Release notes ID → 既読日 (yyyy-MM-dd)"
+         ],
+         [
+          "WhatsNewSeen",
+          "string",
+          "What's New の既読日"
+         ],
+         [
+          "Prices",
+          "Dictionary<string,decimal>",
+          "料金 ID → 反映した単価"
+         ],
+         [
+          "PricePublication",
+          "Dictionary<string,string>",
+          "料金表の名前 → 公開日"
+         ]
+        ],
+        "widths": [
+         "52mm",
+         "56mm",
+         "72mm"
+        ]
+       }
+      },
+      {
+       "p": "JSON は camelCase・列挙は文字列で書く (OfficialCatalog.Json の設定)。"
+      }
+     ]
+    },
+    {
+     "title": "official-catalog.json (埋め込み)",
+     "break": false,
+     "blocks": [
+      {
+       "p": "事前調査の結果。capturedAt = 2026-10-12、出典 217、事実 842、Release notes 17、What's New の語 47、料金表 2 (単価 15)。"
+      },
+      {
+       "table": {
+        "head": [
+         "要素",
+         "項目",
+         "説明"
+        ],
+        "rows": [
+         [
+          "OfficialCatalog",
+          "capturedAt, sources[], feeds[], whatsNew, priceLists[]",
+          "全体"
+         ],
+         [
+          "OfficialSource",
+          "id, service, category, title, url, hash, facts[]",
+          "出典ページ。category は Overview/DirectConnect/Network/Monitoring/Security/Build/RemoteAccess/Cost。取得 URL は docs の .html を .md に置き換えたもの"
+         ],
+         [
+          "OfficialFact",
+          "key, ja, anchor, value?, pattern?",
+          "事実。anchor は本文にそのままある英文、pattern は値を取り出す正規表現 (グループ 1)"
+         ],
+         [
+          "OfficialFeed",
+          "id, title, url, baselineLatest, items[]",
+          "Release notes の RSS と事前調査時点の最新日・最新 10 件"
+         ],
+         [
+          "FeedItem",
+          "date, title, link",
+          "RSS の項目の控え"
+         ],
+         [
+          "WhatsNewConfig",
+          "url, keywords[], items[]",
+          "What's New の RSS・絞り込みの語・関係する項目の控え (30 件まで)"
+         ],
+         [
+          "PriceListConfig",
+          "name, url, publication, items[]",
+          "Price List API の CSV と公開日"
+         ],
+         [
+          "PriceItem",
+          "id, usageType, match?, ja, unit, price",
+          "追いかける単価。同じ usageType が複数あれば PriceDescription に match を含む行"
+         ]
+        ],
+        "widths": [
+         "30mm",
+         "62mm",
+         "88mm"
+        ]
+       }
+      },
+      {
+       "table": {
+        "head": [
+         "分野",
+         "出典数"
+        ],
+        "rows": [
+         [
+          "構築 (Build)",
+          "51"
+         ],
+         [
+          "iPad 接続 (RemoteAccess)",
+          "48"
+         ],
+         [
+          "ネットワーク (Network)",
+          "35"
+         ],
+         [
+          "監視 (Monitoring)",
+          "32"
+         ],
+         [
+          "専用線 (DirectConnect)",
+          "29"
+         ],
+         [
+          "費用 (Cost)",
+          "14"
+         ],
+         [
+          "セキュリティ (Security)",
+          "8"
+         ]
+        ],
+        "widths": [
+         "90mm",
+         "90mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "その他の埋め込みデータ",
+     "break": false,
+     "blocks": [
+      {
+       "items": [
+        [
+         "baseline/<出典ID>.txt (217 個)",
+         "事前調査で取得した本文 (正規化済み)。差分の基準。.gitattributes で -text にして改行の変換を防ぐ"
+        ],
+        [
+         "unverified.json",
+         "確かめきれなかったこと 32 件 (文字列の配列)。調査メモに載せ、事実としては扱わない"
+        ]
+       ],
+       "head": "リソース"
+      }
+     ]
+    },
+    {
+     "title": "台本のデータ (コード内)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "型",
+         "項目",
+         "説明"
+        ],
+        "rows": [
+         [
+          "Stage",
+          "No, Title, MapName, Phase, Goal, Beats, Quiz, Terms",
+          "ステージ。Phase は Arrival/Operate/Build/Plan"
+         ],
+         [
+          "Beat",
+          "Scene, Speaker, Text, Refs?",
+          "コマ。Scene は StageArt の場面名。Text の {key} は事実・料金 (price.<ID>)・catalog.* に置換"
+         ],
+         [
+          "QuizQuestion",
+          "Question, Choices[], Answer, Explanation, Refs?",
+          "クイズ。Answer は Choices の添字"
+         ],
+         [
+          "Term",
+          "Word, Description, Stage",
+          "用語"
+         ],
+         [
+          "RemoteOption",
+          "Name, Ipad (Verdict), Why, Keys[], Open[], PriceKey?",
+          "iPad 案 (Yes/Conditional/No/NotApplicable)"
+         ],
+         [
+          "WatchItem",
+          "Target, Signal, FirstStep, Keys[], Assumed",
+          "運用表の行"
+         ]
+        ],
+        "widths": [
+         "28mm",
+         "70mm",
+         "82mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ネットワークの模型 (コード内)",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "要素",
+         "内容"
+        ],
+        "rows": [
+         [
+          "アドレス",
+          "本社 10.0.0.0/16・公開 VPC 10.10.0.0/16・非公開 VPC 10.20.0.0/16・Client VPN の利用者 10.250.0.0/22・S3 のプレフィックス 52.219.0.0/16 (いずれも想定)"
+         ],
+         [
+          "サブネット",
+          "公開 a/c (10.10.0.0/24・10.10.1.0/24)、TGW 用 (公開) 10.10.100.0/28、アプリ用 a/c (10.20.1.0/24・10.20.2.0/24)、DB 用 a/c (10.20.11.0/24・10.20.12.0/24)、TGW 用 (非公開) 10.20.100.0/28"
+         ],
+         [
+          "ルートテーブル",
+          "rtb-pub (local・0/0→IGW・非公開 VPC と本社→TGW)、rtb-pub-tgw (0/0→NAT)、rtb-app (0/0→TGW・S3→ゲートウェイエンドポイント)、rtb-db (本社→TGW)、rtb-priv-tgw、TGW のルートテーブル (各 VPC と DX の伝播・0/0→公開 VPC の静的)"
+         ],
+         [
+          "セキュリティグループ",
+          "sg-alb (443 を全体から)、sg-app (8080 を ALB サブネットと本社から)、sg-db (5432 を sg-app から)、sg-nat、sg-cvpn"
+         ],
+         [
+          "機器 (ENI)",
+          "ALB 10.10.0.20 (公開 54.250.10.20)、NAT 10.10.0.5、アプリ EC2 10.20.1.10、RDS 10.20.11.20、Client VPN 関連付け 10.20.1.200 (案のときだけ)"
+         ],
+         [
+          "DX の許可プレフィックス",
+          "公開 VPC と非公開 VPC (故障「許可プレフィックス漏れ」で非公開 VPC が抜ける)"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "146mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "外部サイト",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "相手",
+         "取得するもの",
+         "方式"
+        ],
+        "rows": [
+         [
+          "docs.aws.amazon.com",
+          "出典の本文 (.html を .md に置き換えた公式 Markdown 版)・Release notes の RSS",
+          "HTTPS GET"
+         ],
+         [
+          "aws.amazon.com",
+          "料金・SLA・ロケーションのページ (HTML はタグを外して本文化)・What's New の RSS (about-aws/whats-new/recent/feed/)",
+          "HTTPS GET"
+         ],
+         [
+          "pricing.us-east-1.amazonaws.com",
+          "Price List API の CSV (AWSDirectConnect と AmazonVPC の ap-northeast-1)",
+          "HTTPS GET (認証不要)"
+         ]
+        ],
+        "widths": [
+         "44mm",
+         "106mm",
+         "30mm"
+        ]
+       }
+      },
+      {
+       "p": "HttpClient はリダイレクト追従・自動展開あり、タイムアウト 30 秒、User-Agent「AwsAdminQuest/1.0 (learning app; checks AWS official docs)」。2xx 以外は例外として「取得失敗」にする。同時取得は 6 本まで。認証情報は扱わない。"
+      }
+     ]
+    },
+    {
+     "title": "コマンドライン引数",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "引数",
+         "処理",
+         "終了コード"
+        ],
+        "rows": [
+         [
+          "--shots <フォルダ>",
+          "Shots.Run (窓なし・通信なし・2 倍)",
+          "0"
+         ],
+         [
+          "--verify <報告書.html>",
+          "保存済みの状態を基準に確認し Record・保存して報告書を書く (反映しない)",
+          "要確認+失敗 > 0 なら 1"
+         ],
+         [
+          "--research <調査メモ.html>",
+          "Usage.ResearchDoc の HTML",
+          "0"
+         ]
+        ],
+        "widths": [
+         "44mm",
+         "100mm",
+         "36mm"
+        ]
+       }
+      },
+      {
+       "p": "tests: dotnet run -- [--filter 名前] [--live] [--make-icon パス]。tools/Capture: dotnet run --project tools/Capture -- <プロジェクトの場所> [--fresh]。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "経路のたどり (Tracer)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "出発点 (インターネット・オンプレ・iPad・ENI) から宛先まで、サブネットのルートテーブルを最長一致で引き、local・IGW・NAT・TGW・S3 ゲートウェイエンドポイント・Client VPN を順にたどる。",
+        "受信側でセキュリティグループを判定 (CIDR またはグループ参照)。ネットワーク ACL は行きの受信側だけを番号順に見る (既定は全許可、故障で拒否を足す)。",
+        "インターネットからは公開 IP (ALB) だけに入れ、私設アドレスへは届かない。オンプレからは DX が上がっていて許可プレフィックスに含まれる宛先だけ。",
+        "届いたら戻りの経路を経路だけで (フィルターはステートフルなので見ない) たどり、通信を始めた所に届いたときだけ成功とする (NAT 経由で外へ出るのは失敗)。",
+        "判定: 届くべき (ShouldReach、iPad は案を入れたときだけ) と結果が一致すれば「設計どおり」。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "アラーム評価 (AlarmEvaluator)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "直近 N 点に欠けが無ければ、その N 点の超過数で判定 (超過 ≧ M で ALARM、未満で OK)。",
+        "欠けがあっても評価範囲の実データが N 点以上あれば、新しい実データ N 点で判定 (扱いの設定は使わない)。",
+        "実データが N 点に足りなければ、足りない分を扱いの設定で埋める。breaching は超過、notBreaching は正常で埋める。",
+        "missing / ignore: 全部欠けなら missing は INSUFFICIENT_DATA、ignore は今の状態を保つ。実データの超過 ≧ M なら ALARM、正常点があれば OK。実データが全部超過で M に届かないとき、missing は一番古い超過点が M 点ぶん以上前なら ALARM、そうでなければ今の状態を保つ (Documented = false、画面に「推定」)。",
+        "Timeline は評価範囲を N+2 点とし、範囲外は欠けとして 1 点ずつ流す。初期状態は INSUFFICIENT_DATA。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "公式情報の比較 (OfficialVerifier.Compare)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "正規化: 改行を LF、行末の空白を削除、連続する空行を 1 つに。HTML は script・style・head・noscript・svg を捨て、ブロック要素で改行し、タグを外して実体参照を戻す。",
+        "ハッシュ: 正規化した本文の SHA-256 (小文字 16 進)。",
+        "一節の照合: 本文と一節の両方から * ` \\ を除き、空白を 1 つにつめた形で部分一致を調べる。",
+        "値の取り出し: 同じ形にした本文に Pattern を当て、グループ 1 を値とする (タイムアウト 2 秒)。",
+        "近い行: 一節の 3 文字以上の英数語を半分以上含む行を、含む割合の高い順に 3 行 (300 文字で切る)。",
+        "判定: ハッシュが基準と同じで全事実が OK → 変化なし。全事実が OK → 本文に変化。それ以外 → 要確認。取得できなければ取得失敗。事実が OK = 一節があり、取り出した値が基準の値 (反映値 → カタログの値) と同じ。",
+        "行差分: 先頭と末尾の一致を除いてから最長共通部分列。残りの大きさの積が 2,500 万を超えるときは、まとめて削除・追加とする。表示は変わった行の前後 2 行。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "事実の状態 (FactBook)",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "値: 反映した値 (Accepted.Values) があればそれ、無ければカタログの値。料金は反映した単価、無ければカタログの単価。catalog.date などはカタログそのものの値。",
+        "状態: 最後の確認が反映より新しく未反映なら、その確認で一節が無い → NeedsReview、値が変わった → Updated。反映済みなら、反映時に一節が無い → NeedsReview、値がカタログと違う → Updated。それ以外 Verified。",
+        "札: 台詞の拠りどころのうち Verified でないものがあれば「! 公式の記述に変化 (件数)」。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "RSS と料金",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "RSS 2.0 の item を読み、pubDate で新しい順に並べる。既読日 (無ければ事前調査の最新日) の翌日以降を新着とする。",
+        "What's New は 47 語のいずれかを題名に含む項目だけ (要約は見ない)。既読日が無ければ事前調査日より新しいものを新着とする。",
+        "Price List の CSV は見出し行 (SKU で始まる行、先頭 12 行以内) を探し、usageType・PriceDescription・Unit・PricePerUnit・EffectiveDate・StartingRange を読む。引用符とカンマ・\"\" に対応。同じ usageType は match の語で絞り、段階料金は StartingRange が 0 の段を選ぶ。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "採点と解放",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "得点 = Σ (1 回目 150・2 回目 50・それ以降 0)。★ = 一発正解数 × 3 ÷ 問題数 (切り捨て)。",
+        "解放: STAGE 1 と各章の最初の面 (StageCatalog の静的コンストラクターで Build と Plan の最小番号 = 8・11 を ChapterStarts に追加) は常に可、それ以外は前のステージがクリア済みなら可。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能要件",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "性能",
+     "break": false,
+     "blocks": [
+      {
+       "p": "約 60 fps (タイマー 15 ms) で更新・描画する。1 フレームの経過時間は 0.1 秒で頭打ちにする。公式情報の確認は同時 6 本で約 10 秒 (README の記載)。2026-10-25 の実測では 217 ページ + RSS + Price List を取得して数十秒以内に終わった。"
+      }
+     ]
+    },
+    {
+     "title": "セキュリティ",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "AWS アカウントへの接続・認証情報の保存は一切ない。外部への送信は公開ページの GET だけで、利用者のデータは送らない。",
+        "取得した本文はテキストとして比較・表示するだけで実行しない。正規表現の照合にはタイムアウト (2 秒) を設ける。",
+        "報告書の HTML は値をエスケープして書き、外部リンクは target=\"_blank\" rel=\"noopener\"。",
+        "保存先は利用者の %APPDATA%・%TEMP%・ピクチャ配下だけ。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "エラー処理とログ",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "進み具合・状態の読み込みに失敗したら空で始める。保存の失敗は無視して遊び続けられるようにする。",
+        "公式情報の取得は出典ごとに例外を捕まえて「取得失敗」とし、他の出典の確認は続ける。全体の失敗は画面に理由を出す。",
+        "ログファイルは書かない (--verify の結果は報告書と終了コードで知らせる)。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "可用性・保守性",
+     "break": false,
+     "blocks": [
+      {
+       "p": "単体の PC で完結し、通信できなくても公式情報の確認以外はすべて使える。事実を足すときは official-catalog.json に一節付きで追加し、tools/Capture で控えを作り直し、テストが全一節の存在を検査する。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "設定ファイル",
+     "break": false,
+     "blocks": [
+      {
+       "p": "利用者が編集する設定ファイルは無い。利用者が変えられる設定は音 (M) と文字の速さ (+/-) だけで、progress.json に保存される。接続文字列・秘密情報は無い。"
+      }
+     ]
+    },
+    {
+     "title": "主な定数",
+     "break": false,
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "値",
+         "場所"
+        ],
+        "rows": [
+         [
+          "キャンバス",
+          "384×216・16 色",
+          "PixelCanvas / Palette"
+         ],
+         [
+          "初期の窓の大きさ",
+          "1152×648 (3 倍)",
+          "GameForm"
+         ],
+         [
+          "文字の速さの既定",
+          "40 文字/秒",
+          "GameProgress"
+         ],
+         [
+          "得点",
+          "正解 100・一発正解の上乗せ 50",
+          "GameProgress"
+         ],
+         [
+          "自動再生の待ち",
+          "2.6 秒",
+          "StageScene"
+         ],
+         [
+          "同時取得",
+          "6 本",
+          "OfficialVerifier.Parallel"
+         ],
+         [
+          "HTTP タイムアウト",
+          "30 秒",
+          "OfficialVerifier.CreateClient"
+         ],
+         [
+          "料金の 1 か月",
+          "744 時間",
+          "ConsoleScene"
+         ],
+         [
+          "Client VPN の想定利用",
+          "人数 × 8 時間 × 20 日 (人数の既定 30)",
+          "ConsoleScene"
+         ],
+         [
+          "画面保存の倍率",
+          "F12: 3 倍 / --shots: 2 倍",
+          "GameForm / Shots"
+         ]
+        ],
+        "widths": [
+         "44mm",
+         "70mm",
+         "66mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "ビルドと配置",
+     "break": false,
+     "blocks": [
+      {
+       "code": "dotnet build AwsQuest.slnx\ndotnet publish src\\AwsQuest.App -c Release -o dist      (起動.cmd は dist が無いときこれを実行してから起動)\ndotnet run --project tests\\AwsQuest.Tests               (テスト)\ndotnet run --project tools\\Capture -- . --fresh        (事前調査の控えを作り直す)"
+      },
+      {
+       "p": "インストーラーは無い。dist フォルダー (AwsAdminQuest.exe・AwsQuest.Core.dll ほか) を置き、デスクトップにショートカットを作って使う。"
+      }
+     ]
+    },
+    {
+     "title": "運用",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "公式情報の定期確認: タスク スケジューラーで「AwsAdminQuest.exe --verify 報告書.html」を回し、終了コード 1 なら報告書を読んでアプリの U 画面で反映する。",
+        "バックアップ: %APPDATA%\\AwsAdminQuest フォルダーを丸ごと複写する (進み具合と反映の記録)。消すと最初から・事前調査の基準に戻る。",
+        "事前調査そのものの更新: 開発者が tools/Capture で取り直し、テストを通してから発行し直す。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "テストの構成",
+     "break": false,
+     "blocks": [
+      {
+       "p": "外部パッケージを使わない自前のテストランナー (TestAttribute を付けた静的メソッドをリフレクションで集めて実行)。2026-10-25 に実行し 55 件中 55 件成功 (17.6 秒)。"
+      },
+      {
+       "table": {
+        "head": [
+         "クラス",
+         "件数",
+         "内容"
+        ],
+        "rows": [
+         [
+          "AlarmTests",
+          "5",
+          "公式の表 10 行 × 扱い 4 種の再現など"
+         ],
+         [
+          "NetTests",
+          "7",
+          "既定は全部設計どおり・壊すと止まる場所・Client VPN 2 案・戻り経路"
+         ],
+         [
+          "OfficialTextTests",
+          "8",
+          "本文の正規化・一節の照合・値の取り出し・行差分・RSS・Price List の読み取り"
+         ],
+         [
+          "VerifierTests",
+          "4",
+          "比較の判定 4 種と反映・取消・保存"
+         ],
+         [
+          "CatalogTests",
+          "7",
+          "埋め込みの 217 ページの控えのハッシュと 842 件全部の一節"
+         ],
+         [
+          "ContentTests",
+          "7",
+          "台本・クイズ・比較表の拠りどころがすべてカタログにあること"
+         ],
+         [
+          "ArtTests",
+          "2",
+          "全 92 コマを 6 つの時刻で描けること"
+         ],
+         [
+          "TextFitTests",
+          "2",
+          "台詞が会話窓にはみ出さないこと"
+         ],
+         [
+          "SceneTests",
+          "11",
+          "画面の遷移と操作・報告書のリンクが新しいタブ"
+         ],
+         [
+          "ShotTests",
+          "1",
+          "自動撮影"
+         ],
+         [
+          "LiveTests",
+          "1",
+          "--live 指定時だけ実際に公式サイトから取り直して比べる"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "16mm",
+         "124mm"
+        ]
+       }
+      },
+      {
+       "code": "dotnet run --project tests\\AwsQuest.Tests                  全件 (通信しない)\ndotnet run --project tests\\AwsQuest.Tests -- --filter Alarm  名前で絞り込み\ndotnet run --project tests\\AwsQuest.Tests -- --live          公式サイトへ実際に取りに行くテストも行う"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "appendix": false,
+   "sections": [
+    {
+     "title": "制約事項",
+     "break": false,
+     "blocks": [
+      {
+       "ul": [
+        "事実は事前調査の時点 (2026-10-12) のもの。2026-10-25 に公式サイトと比べた結果は 変化なし 194・本文に変化 19・要確認 4・取得失敗 0・更新履歴の新着 51 で、反映しない限り画面の値は事前調査のままである。",
+        "取り直した値で置き換わるのは {key} の差し込みだけで、台詞の文章・iPad 案の判定理由・運用表は書き換わらない。要確認の内容は人が読んで判断する。",
+        "題材の会社の細部 (アドレス・TGW で束ねる形・NAT の集約・ポート・運用表の最初の一手・部長の依頼・ログや費用の数値) は想定である。",
+        "料金の目安は TGW・データ処理・WorkSpaces を含まず、Client VPN の利用時間は想定。",
+        "経路のたどりは IPv4 のみで、NACL は行きの受信側だけを見る簡略化した模型である。",
+        "公式サイトの構成 (.md 版の提供・RSS の場所・Price List の CSV の形) が変わると取得失敗・要確認が増える。",
+        "確かめきれなかったこと 32 件は事実として扱わず、調査メモにだけ載せる。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "appendix": true,
+   "sections": [
+    {
+     "title": "ファイルと役割",
+     "break": false,
+     "blocks": [
+      {
+       "p": "C# のソースは約 9,100 行 (本体・テスト・ツール)。"
+      },
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "役割"
+        ],
+        "rows": [
+         [
+          "src/AwsQuest.App/Program.cs",
+          "起動とコマンドライン (--shots・--verify・--research)"
+         ],
+         [
+          "src/AwsQuest.App/GameForm.cs",
+          "窓・タイマー・拡大描画・共通キー・全画面・画面保存"
+         ],
+         [
+          "src/AwsQuest.App/Shots.cs",
+          "全画面の自動撮影"
+         ],
+         [
+          "src/AwsQuest.App/Usage.cs",
+          "事実の使用箇所の集計と調査メモ"
+         ],
+         [
+          "src/AwsQuest.App/Engine/Game.cs",
+          "Scene 基底と Game (進み具合・音・公式情報・画面の切り替えと暗転)"
+         ],
+         [
+          "src/AwsQuest.App/Engine/PixelCanvas.cs",
+          "384×216 のキャンバスと描画・文字"
+         ],
+         [
+          "src/AwsQuest.App/Engine/Sfx.cs",
+          "効果音"
+         ],
+         [
+          "src/AwsQuest.App/Engine/Ui.cs",
+          "共通の部品 (HUD・会話窓・★・操作説明)"
+         ],
+         [
+          "src/AwsQuest.App/Art/StageArt*.cs (4)",
+          "92 コマのアニメーション (共通・構成図・運用・構築)"
+         ],
+         [
+          "src/AwsQuest.App/Scenes/*.cs (8)",
+          "タイトル・マップ・ステージ・クイズ・結果・用語ずかん・管理コンソール・公式情報の確認"
+         ],
+         [
+          "src/AwsQuest.Core/Content/Models.cs",
+          "Stage・Beat・QuizQuestion・Term・Phase"
+         ],
+         [
+          "src/AwsQuest.Core/Content/StageCatalog.cs",
+          "12 ステージの台本"
+         ],
+         [
+          "src/AwsQuest.Core/Game/GameProgress.cs",
+          "進み具合・採点・解放"
+         ],
+         [
+          "src/AwsQuest.Core/Monitor/AlarmEvaluator.cs",
+          "CloudWatch アラームの評価"
+         ],
+         [
+          "src/AwsQuest.Core/Net/Cidr.cs",
+          "IPv4・CIDR"
+         ],
+         [
+          "src/AwsQuest.Core/Net/NetworkModel.cs",
+          "題材の基盤の模型と故障フラグ"
+         ],
+         [
+          "src/AwsQuest.Core/Net/Tracer.cs",
+          "通信のたどり"
+         ],
+         [
+          "src/AwsQuest.Core/Official/Catalog.cs",
+          "カタログの型と埋め込みの読み込み"
+         ],
+         [
+          "src/AwsQuest.Core/Official/OfficialText.cs",
+          "正規化・照合・値の取り出し・近い行"
+         ],
+         [
+          "src/AwsQuest.Core/Official/Verifier.cs",
+          "取得と比較・結果の型"
+         ],
+         [
+          "src/AwsQuest.Core/Official/OfficialState.cs",
+          "反映・取消・確認の記録の保存"
+         ],
+         [
+          "src/AwsQuest.Core/Official/FactBook.cs",
+          "今の値と状態・{key} の差し込み"
+         ],
+         [
+          "src/AwsQuest.Core/Official/LineDiff.cs",
+          "行差分"
+         ],
+         [
+          "src/AwsQuest.Core/Official/Feeds.cs",
+          "RSS と Price List CSV の読み取り"
+         ],
+         [
+          "src/AwsQuest.Core/Official/ReportWriter.cs",
+          "報告書と調査メモの HTML"
+         ],
+         [
+          "src/AwsQuest.Core/Official/Capture.cs",
+          "事前調査の取り込み"
+         ],
+         [
+          "src/AwsQuest.Core/Pixel/Sprites.cs",
+          "16 色パレットとドット絵の定義"
+         ],
+         [
+          "src/AwsQuest.Core/Plan/Plans.cs",
+          "iPad 案 12・運用表 13"
+         ],
+         [
+          "src/AwsQuest.Core/Data/*",
+          "official-catalog.json・unverified.json・baseline\\*.txt (217)"
+         ],
+         [
+          "tests/AwsQuest.Tests/*.cs",
+          "テストランナー・Core と App のテスト・アイコン生成"
+         ],
+         [
+          "tools/Capture/Program.cs",
+          "取り込みツールの入口"
+         ],
+         [
+          "docs/提案資料/build_ipad_deck.js",
+          "iPad 接続方式の提案 pptx の生成 (pptxgenjs)"
+         ],
+         [
+          "起動.cmd",
+          "発行と起動"
+         ]
+        ],
+        "widths": [
+         "80mm",
+         "100mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
